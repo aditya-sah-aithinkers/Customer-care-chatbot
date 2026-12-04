@@ -1,0 +1,9 @@
+mcp[cli]<2
+psycopg[binary,pool]
+faker
+python-dotenv
+pytest
+fastapi
+uvicorn
+fastembed
+openai
