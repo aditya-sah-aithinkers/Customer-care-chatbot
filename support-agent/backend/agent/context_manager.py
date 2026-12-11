@@ -1,29 +1,75 @@
 """Runtime context-window management for multi-turn agent conversations.
 
-Prevents unbounded prompt growth by:
-1. Budgeting total character/token size across system prompt, summary, and recent turns.
-2. Grouping tool-call assistant messages with their matching tool result messages so
-   OpenAI/Gemini tool-call pairing invariants are never broken during compaction.
-3. Summarizing evicted turns into a compact structured note rather than silently dropping
-   established facts (order IDs, refunds, policy lookups).
+Keeps every model payload and the agent's own history bounded (FR6.1, NFR6):
+1. A tool result is cut at 4,000 characters with a visible marker (BR1.2).
+2. The history holds at most 50 messages besides the system prompt (BR1.1).
+3. Every payload stays within the character budget (BR1.3, default 28,000).
+Messages are moved in atomic units, so an assistant tool-call message always stays with its
+tool results (the OpenAI/Gemini pairing rule). What leaves the history is folded into a
+fact-keeping rolling summary (agent/summary_facts.py) instead of being dropped (FR6.2).
 """
+
 from __future__ import annotations
 
 import json
-import re
-from dataclasses import dataclass
+import logging
+import os
 
-ORDER_ID_RE = re.compile(r"\bE\d{4,}\b")
+from agent.summary_facts import SummaryFacts
+
+__all__ = ["ContextManager", "SummaryFacts", "budget_from_env", "truncate_tool_result"]
+
+log = logging.getLogger(__name__)
+
+TOOL_RESULT_LIMIT = 4000
+SHRUNK_RESULT_LIMIT = 200
+OMITTED_RESULT = "[result omitted to fit the context budget]"
+DEFAULT_BUDGET = 28000
+MIN_BUDGET = 8000
+MAX_MESSAGES = 50
+
+
+class ContextConfigError(ValueError):
+    """MAX_CONTEXT_CHARS is not a usable budget."""
+
+
+def budget_from_env(environ=None) -> int:
+    """MAX_CONTEXT_CHARS (default 28,000); below 8,000 is refused (NFR6.11)."""
+    raw = (environ if environ is not None else os.environ).get("MAX_CONTEXT_CHARS")
+    if raw is None or not str(raw).strip():
+        return DEFAULT_BUDGET
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ContextConfigError(
+            f"MAX_CONTEXT_CHARS={raw!r} is not a whole number of characters"
+        ) from None
+    if value < MIN_BUDGET:
+        raise ContextConfigError(
+            f"MAX_CONTEXT_CHARS={value} is too small: the minimum is {MIN_BUDGET} characters, "
+            "so the system prompt and a full summary still leave room for a turn"
+        )
+    return value
+
+
+def truncate_tool_result(text: str, limit: int = TOOL_RESULT_LIMIT) -> str:
+    """Keep the first `limit` characters and say how many were cut (BR1.2)."""
+    if len(text) <= limit:
+        return text
+    return f"{text[:limit]}[truncated: {len(text) - limit} more characters]"
+
+
+def _chars(messages: list[dict]) -> int:
+    return sum(
+        len(str(m.get("content") or ""))
+        + (len(json.dumps(m["tool_calls"], default=str)) if m.get("tool_calls") else 0)
+        for m in messages
+    )
 
 
 def estimate_tokens(messages: list[dict]) -> int:
     """Rough ~4-chars-per-token estimate across serialized message content."""
-    total_chars = 0
-    for msg in messages:
-        total_chars += len(str(msg.get("content") or ""))
-        if msg.get("tool_calls"):
-            total_chars += len(json.dumps(msg["tool_calls"], default=str))
-    return max(1, total_chars // 4)
+    return max(1, _chars(messages) // 4)
 
 
 def _group_units(messages: list[dict]) -> list[list[dict]]:
@@ -45,94 +91,91 @@ def _group_units(messages: list[dict]) -> list[list[dict]]:
     return units
 
 
-def _summarize_evicted(units: list[list[dict]], existing_summary: str = "") -> str:
-    """Extract key facts from evicted conversation units into a concise rolling summary."""
-    orders: list[str] = []
-    tools_run: list[str] = []
-    snippets: list[str] = []
-
-    if existing_summary:
-        for match in ORDER_ID_RE.findall(existing_summary):
-            if match not in orders:
-                orders.append(match)
-
-    for unit in units:
-        for msg in unit:
-            role = msg.get("role")
-            content = str(msg.get("content") or "")
-            for match in ORDER_ID_RE.findall(content):
-                if match not in orders:
-                    orders.append(match)
-            if role == "user" and not content.startswith("[Internal"):
-                snippets.append(f"Customer asked: {content.splitlines()[0][:120]}")
-            elif role == "assistant" and msg.get("tool_calls"):
-                for call in msg["tool_calls"]:
-                    name = call.get("function", {}).get("name")
-                    if name and name not in tools_run:
-                        tools_run.append(name)
-            elif role == "assistant" and content:
-                snippets.append(f"Assistant replied: {content[:120]}")
-
-    parts = ["[Earlier conversation summary]"]
-    if orders:
-        parts.append(f"Orders discussed: {', '.join(orders[:10])}")
-    if tools_run:
-        parts.append(f"Tools already checked: {', '.join(tools_run[:12])}")
-    if snippets:
-        parts.append("Recent compacted points: " + " | ".join(snippets[-4:]))
-    return "\n".join(parts)
+def _shrink_unit(unit: list[dict], fits) -> list[dict]:
+    """Cut a unit's tool results to 200 characters, then omit the oldest until it fits."""
+    shrunk = [
+        {**m, "content": truncate_tool_result(str(m.get("content") or ""), SHRUNK_RESULT_LIMIT)}
+        if m.get("role") == "tool"
+        else m
+        for m in unit
+    ]
+    for i, msg in enumerate(shrunk):
+        if fits(shrunk):
+            break
+        if msg.get("role") == "tool":
+            shrunk[i] = {**msg, "content": OMITTED_RESULT}
+    return shrunk
 
 
-@dataclass
 class ContextManager:
-    """Keeps model messages within a deterministic character/token budget."""
+    """Keeps model messages within a deterministic character budget and message bound."""
 
-    max_chars: int = 28000
-    keep_recent_units: int = 6
-    summary: str = ""
+    def __init__(
+        self,
+        max_chars: int = DEFAULT_BUDGET,
+        keep_recent_units: int = 6,
+        summary: str | SummaryFacts = "",
+        max_messages: int = MAX_MESSAGES,
+    ):
+        self.max_chars = max_chars
+        self.keep_recent_units = keep_recent_units
+        self.max_messages = max_messages
+        self.facts = summary if isinstance(summary, SummaryFacts) else SummaryFacts(base=summary)
+
+    @property
+    def summary(self) -> str:
+        return self.facts.render()
+
+    def _split(self, messages: list[dict]) -> tuple[list[dict], list[list[dict]]]:
+        system = [m for m in messages[:1] if m.get("role") == "system"]
+        return system, _group_units(messages[len(system) :])
+
+    def _evicted(self, messages, system, units, evicted) -> None:
+        """Units already folded into the facts leave the history too; log the pressure."""
+        if not evicted:
+            return
+        messages[:] = system + [m for unit in units for m in unit]
+        log.debug(
+            "component=context event=evicted units=%d summary_chars=%d",
+            len(evicted),
+            len(self.summary),
+        )
+
+    def _payload(self, system, units) -> list[dict]:
+        out = list(system)
+        summary = self.summary
+        if summary:
+            out.append({"role": "system", "content": summary})
+        for unit in units:
+            out.extend(unit)
+        return out
+
+    def trim_history(self, messages: list[dict]) -> list[dict]:
+        """Evict the oldest whole units until at most max_messages remain (BR1.1)."""
+        system, units = self._split(messages)
+        evicted = []
+        while len(units) > 1 and sum(len(u) for u in units) > self.max_messages:
+            evicted.append(units.pop(0))
+        self.facts.fold_units(evicted)
+        self._evicted(messages, system, units, evicted)
+        return messages
 
     def fit_messages(self, messages: list[dict]) -> list[dict]:
-        """Return a budgeted message list preserving system prompt and atomic recent units."""
+        """Return a payload within max_chars; evicted units also leave `messages` (BR1.3)."""
         if not messages:
             return []
-
-        system_msgs = [m for m in messages[:1] if m.get("role") == "system"]
-        rest = messages[len(system_msgs):]
-        units = _group_units(rest)
-
-        def total_chars(candidate_units: list[list[dict]], summary_text: str) -> int:
-            flat = list(system_msgs)
-            if summary_text:
-                flat.append({"role": "system", "content": summary_text})
-            for u in candidate_units:
-                flat.extend(u)
-            return sum(
-                len(str(m.get("content") or ""))
-                + (len(json.dumps(m["tool_calls"], default=str)) if m.get("tool_calls") else 0)
-                for m in flat
-            )
-
-        if len(units) <= self.keep_recent_units and total_chars(units, self.summary) <= self.max_chars:
-            out = list(system_msgs)
-            if self.summary:
-                out.append({"role": "system", "content": self.summary})
-            for u in units:
-                out.extend(u)
-            return out
-
-        evicted: list[list[dict]] = []
-        kept = list(units)
-        while len(kept) > 1 and (
-            len(kept) > self.keep_recent_units or total_chars(kept, self.summary) > self.max_chars
+        system, units = self._split(messages)
+        evicted = []
+        while len(units) > 1 and (
+            len(units) > self.keep_recent_units
+            or _chars(self._payload(system, units)) > self.max_chars
         ):
-            evicted.append(kept.pop(0))
-
-        if evicted:
-            self.summary = _summarize_evicted(evicted, self.summary)
-
-        out = list(system_msgs)
-        if self.summary:
-            out.append({"role": "system", "content": self.summary})
-        for u in kept:
-            out.extend(u)
-        return out
+            evicted.append(units.pop(0))
+            self.facts.fold_units(evicted[-1:])  # one at a time: the summary is measured too
+        self._evicted(messages, system, units, evicted)
+        payload = self._payload(system, units)
+        if units and _chars(payload) > self.max_chars:
+            head = self._payload(system, [])
+            newest = _shrink_unit(units[-1], lambda u: _chars(head + u) <= self.max_chars)
+            payload = head + newest
+        return payload

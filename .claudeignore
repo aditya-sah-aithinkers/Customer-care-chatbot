@@ -1,0 +1,16 @@
+# Keep AI-assistant context lean (FR6.4): installed packages, build output, local
+# databases, caches, coverage reports and vendored agent skills are never read.
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.db
+*.tsbuildinfo
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+coverage/
+coverage.xml
+.coverage
+.agents/skills/

@@ -4,13 +4,13 @@ Read this file first. Do NOT scan `.venv/`, `node_modules/`, or `__pycache__/`.
 
 ## Repository layout
 - `backend/` — Python 3.11 FastAPI API + sequential multi-agent runtime + MCP servers + pgvector RAG
-  - `backend/app/` — HTTP layer (`main.py`, `config.py`, `dependencies.py`, `schemas.py`, `api/`, `services/`)
+  - `backend/app/` — HTTP layer (`main.py`, `config.py`, `dependencies.py`, `schemas.py`, `backend/app/api/`, `backend/app/services/`)
   - `backend/agent/` — Triage → PolicyAgent (with `ContextManager`) → Checker (`orchestrator.py`)
   - `backend/mcp_server/` — 5 stdio MCP servers (`orders`, `payments`, `shipping`, `tickets`, `knowledge`)
   - `backend/rag/` & `backend/knowledge/` — Markdown ingestion + pgvector hybrid search (`kb_chunks`)
   - `backend/db/` — PostgreSQL schema, seed, and migrations (`002`–`005`)
   - `backend/tests/` — Pytest suite
-- `frontend/` — React 18 + TypeScript + Vite + Tailwind UI (`src/api/`, `src/hooks/`, `src/components/`, `src/pages/`)
+- `frontend/` — React 18 + TypeScript + Vite + Tailwind UI (`frontend/src/api/`, `frontend/src/hooks/`, `frontend/src/components/`, `frontend/src/pages/`)
 - `infra/` & `docker-compose.yml` — Dockerfiles, nginx reverse proxy, pgvector DB
 - `docs/` — `api-contract.md`, `design-system.md`, `deployment.md`, and `docs/ai-dlc/`
 

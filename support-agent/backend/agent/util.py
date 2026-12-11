@@ -12,7 +12,7 @@ def parse_json_object(text):
     if start == -1 or end <= start:
         return None
     try:
-        value = json.loads(cleaned[start:end + 1])
+        value = json.loads(cleaned[start : end + 1])
     except ValueError:
         return None
     return value if isinstance(value, dict) else None

@@ -1,0 +1,28 @@
+## Review
+
+**Verdict:** NOT-READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-04T12:33:25Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261204-mentor-fixes/inception/units-generation/unit-of-work-dependency.md > Integration Points, "u4 → u6" note; unit-of-work.md > U6 and U4 | U6 implements the frontend handling of "session not found" (FR6.3) against a contract that U4 writes into `docs/api-contract.md` and `schemas.py`. There is no edge between u4 and u6, so a U6 isolated copy that has only u5 and its upstream will not contain that contract. U6 would have to invent the error shape. The same holds for U5's `/api/operator/status` and token header, but that one is covered by the u5 → u6 edge. | Either add a u4 → u6 edge, or move the "session not found" response shape (the contract text and schema only) into the first unit that merges before both, for example U2, or make U6 own a stub of the shape that U4 then must match. Record the choice in the dependency table. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261204-mentor-fixes/inception/units-generation/unit-of-work.md > U4, U5 and U1 Boundaries; unit-of-work-dependency.md > Parallel Development | U4 and U5 are declared buildable side by side, and U6 alongside U3 and U4, with no edge between them. But U4 and U5 both edit `docs/api-contract.md` and `backend/app/schemas.py`, and both touch the API wiring (`app/main.py`, `dependencies.py`, chat route versus every operator router). U3 and U2 both edit the task-runner file. These shared files are not named as coupling anywhere. Isolated copies will conflict on squash-merge into `main`. | Name the shared files and give an ordering or ownership rule. For example: each unit adds only its own section or file for the contract doc and schemas, and `main.py` stays wiring only. Or serialise U4 and U5. State that parallel merges rebase onto `main` and re-run the check. | New |
+| R-03 | Major | aidlc/spaces/default/intents/261204-mentor-fixes/inception/units-generation/unit-of-work.md > U1 Responsibilities (FR11.6) and Implementation notes | The U1 skeleton check passes only on a "checker-approved reply that cites a stored passage", but it is not shown that the current chat API or SSE stream exposes the checker verdict or the cited passage. If it does not, U1 needs an API or schema change. That would be a payload change, which requires contract-first and may touch the Triage → Policy → Checker output. U1's Boundaries say it does not change agents. The check also depends on a real LLM key, so U1 is not provable offline. | Confirm the check can read the verdict and citation from the existing SSE events or from `/api/db` state. If not, list the contract change in U1 and mark it for the person's approval. State the fallback when no key is present. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261204-mentor-fixes/inception/units-generation/traceability.json > coverage targets | The traceability targets disagree with the story map. FR1.4 shows `U2` only (the map says U2 and U6), FR3.2 shows `U2` only (the map says U2 and U3), and FR6.3 shows `U4` only (the map says U4 and U6). The 9 NFRs are not in `upstream_ids` or `coverage` at all, although the map assigns them. | List every owning unit per row, or list the primary and the secondary units, to match the story map. Add NFR1-NFR9 to the traceability file. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261204-mentor-fixes/inception/units-generation/unit-of-work.md > U1 and U3 (FR5.1 vs FR5.3) | U1 fixes the `BACKEND_ROOT` path (`app/config.py`). U3 later fixes the Reset scripts' working directory, which comes from the same root. Reset is therefore partly repaired in U1, and the line between the two units is blurred. u1 has no component test gate, because the check script arrives only in U2. U1's TDD and coverage evidence therefore relies on the person's manual check. | State that U3 owns only the Reset-specific parts: the working directory of the subprocesses, and the shop-data-only restore. Say what the U1 gate is, for example the existing `pytest -q` plus the skeleton check. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261204-mentor-fixes/inception/units-generation/unit-of-work.md > U7 Responsibilities (FR9.4, FR10.4) | U7 depends on U3, U4 and U6 but the "docs-path" check and the checklist rely on U2 and U5 too. They are reached transitively (u6 brings u5, u2 and u1), so this holds, but u7's isolated copy must include U5 operator docs and U1-U2 artefacts. | Note that u7's isolated copy is built from the merged `main` after its dependencies, not from partial copies. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| (none declared for this stage) | n/a | The edge block was read by hand: all 7 units are present and the graph is acyclic. u1 is the only root, and the order u1, u2, then u3, u4, u5, then u6, then u7 is valid. All 42 FR ids appear in traceability.json. |
+
+### Summary
+
+The unit cut and the DAG are sound. u1 is a credible smallest runnable slice, and no unit changes the agent flow or MCP tool I/O. Three Major findings remain for the human to weigh: the missing u4 → u6 contract source, the undeclared shared files between parallel units, and the unproven skeleton-check observability. Three Majors exceed the READY threshold, so the verdict reads NOT-READY; it is advisory, and each item is small enough to settle by editing the dependency table and unit boundaries.

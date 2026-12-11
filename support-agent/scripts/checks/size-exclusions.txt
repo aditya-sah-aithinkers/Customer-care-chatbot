@@ -1,0 +1,25 @@
+# File-size check exclusions (FR1.2, NFR2.1). Tracked on purpose: adding an entry is a
+# visible, reviewable change. Entries ending in "/" exclude that folder wherever it
+# appears; other entries are paths relative to support-agent/.
+
+# Installed dependencies, build output, caches and coverage reports
+node_modules/
+dist/
+coverage/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.git/
+
+# Vendored agent skills (repo root and support-agent/), never executed by the checks
+.agents/skills/
+
+# Lock files and generated files
+backend/requirements.txt
+backend/requirements-dev.txt
+frontend/package-lock.json
+
+# Test fixtures
+backend/tests/fixtures/

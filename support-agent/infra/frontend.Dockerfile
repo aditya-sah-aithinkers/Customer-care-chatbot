@@ -1,8 +1,9 @@
 FROM node:22-alpine AS build
 
 WORKDIR /app
-COPY frontend/package.json ./
-RUN npm install
+COPY frontend/package.json frontend/package-lock.json ./
+# Install exactly what the committed lock file says (NFR7.2).
+RUN npm ci
 
 COPY frontend/ ./
 ARG VITE_API_URL=

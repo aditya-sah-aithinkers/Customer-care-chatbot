@@ -8,6 +8,7 @@ Modes (row id=1 in gateway_settings, flipped by the UI):
 
 Calls are idempotent by key: asking twice with the same key never pays twice.
 """
+
 import uuid
 
 from db import pool

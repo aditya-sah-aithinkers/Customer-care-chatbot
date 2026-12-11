@@ -20,6 +20,7 @@ LLM_REASONING_EFFORT=default to turn it back on.
 Model names change often: use `python agent/check_llm.py --list-models` to see current ones,
 then set LLM_MODEL.
 """
+
 import contextvars
 import os
 import time
@@ -39,16 +40,33 @@ for _env_path in (ROOT / ".env", ROOT.parent / ".env"):
 #   reasoning   "none" switches off "thinking" (qwen3 on a CPU spends minutes thinking otherwise)
 #   fallbacks   tried in order when the main model is overloaded (503) or not found (404)
 PRESETS = {
-    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-               "key_env": "GEMINI_API_KEY", "model": "gemini-3.8-flash", "min_interval": 4.0,
-               "timeout": 90, "reasoning": None,
-               "fallbacks": ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"]},
-    "groq": {"base_url": "https://api.groq.com/openai/v1",
-             "key_env": "GROQ_API_KEY", "model": "llama-3.3-70b-versatile", "min_interval": 2.0,
-             "timeout": 90, "reasoning": None, "fallbacks": []},
-    "ollama": {"base_url": "http://localhost:11434/v1",
-               "key_env": None, "model": "qwen3:8b", "min_interval": 0.0,
-               "timeout": 600, "reasoning": "none", "fallbacks": []},
+    "gemini": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "key_env": "GEMINI_API_KEY",
+        "model": "gemini-3.8-flash",
+        "min_interval": 4.0,
+        "timeout": 90,
+        "reasoning": None,
+        "fallbacks": ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+    },
+    "groq": {
+        "base_url": "https://api.groq.com/openai/v1",
+        "key_env": "GROQ_API_KEY",
+        "model": "llama-3.3-70b-versatile",
+        "min_interval": 2.0,
+        "timeout": 90,
+        "reasoning": None,
+        "fallbacks": [],
+    },
+    "ollama": {
+        "base_url": "http://localhost:11434/v1",
+        "key_env": None,
+        "model": "qwen3:8b",
+        "min_interval": 0.0,
+        "timeout": 600,
+        "reasoning": "none",
+        "fallbacks": [],
+    },
 }
 
 RETRYABLE_STATUS = {500, 502, 503, 504}
@@ -111,9 +129,16 @@ def load_config():
         missing = [v for v in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL") if not _env(v)]
         if missing:
             raise LLMError(f"LLM_PROVIDER=custom needs these in .env: {', '.join(missing)}")
-        return LLMConfig("custom", _env("LLM_BASE_URL"), _env("LLM_API_KEY"), _env("LLM_MODEL"),
-                         float(_env("LLM_MIN_INTERVAL", "2")), float(_env("LLM_TIMEOUT", "120")),
-                         _reasoning(None), _fallbacks([]))
+        return LLMConfig(
+            "custom",
+            _env("LLM_BASE_URL"),
+            _env("LLM_API_KEY"),
+            _env("LLM_MODEL"),
+            float(_env("LLM_MIN_INTERVAL", "2")),
+            float(_env("LLM_TIMEOUT", "120")),
+            _reasoning(None),
+            _fallbacks([]),
+        )
     if provider not in PRESETS:
         raise LLMError(f"Unknown LLM_PROVIDER '{provider}'. Use: {', '.join(PRESETS)}, custom")
     preset = PRESETS[provider]
@@ -166,12 +191,16 @@ class LLM:
             from openai import OpenAI
 
             # max_retries=0: we do our own waiting below, so we can respect free-tier limits
-            client = OpenAI(base_url=self.config.base_url, api_key=self.config.api_key,
-                            timeout=self.config.timeout, max_retries=0)
+            client = OpenAI(
+                base_url=self.config.base_url,
+                api_key=self.config.api_key,
+                timeout=self.config.timeout,
+                max_retries=0,
+            )
         self.client = client
         self._last_call = 0.0
-        self.last_model = self.config.model   # the model that answered last (may be a fallback)
-        self.calls = 0          # how many model calls were made (a free tier counts these)
+        self.last_model = self.config.model  # the model that answered last (may be a fallback)
+        self.calls = 0  # how many model calls were made (a free tier counts these)
 
     def _pace(self):
         wait = self.config.min_interval - (time.monotonic() - self._last_call)
@@ -181,9 +210,11 @@ class LLM:
 
     def _hint(self, status, model):
         if status == 404:
-            return (f" Model '{model}' is not available at {self.config.provider}. Check LLM_MODEL "
-                    "in .env (an Ollama model name left in place with LLM_PROVIDER=gemini causes "
-                    "this) or run: python agent/check_llm.py --list-models")
+            return (
+                f" Model '{model}' is not available at {self.config.provider}. Check LLM_MODEL "
+                "in .env (an Ollama model name left in place with LLM_PROVIDER=gemini causes "
+                "this) or run: python agent/check_llm.py --list-models"
+            )
         if status in (401, 403):
             return " The API key was rejected: check the key in .env."
         if status in RETRYABLE_STATUS:
@@ -231,28 +262,40 @@ class LLM:
                 return response.choices[0].message
             except openai.RateLimitError as err:
                 if attempt == 3:
-                    raise _TryNextModel(LLMError(
-                        "The provider keeps saying 'too many requests'. Free-tier limit "
-                        "reached: wait a minute (or until tomorrow), or raise "
-                        "LLM_MIN_INTERVAL.")) from err
-                time.sleep(_retry_after(err) or 5 * 2 ** attempt)
+                    raise _TryNextModel(
+                        LLMError(
+                            "The provider keeps saying 'too many requests'. Free-tier limit "
+                            "reached: wait a minute (or until tomorrow), or raise "
+                            "LLM_MIN_INTERVAL."
+                        )
+                    ) from err
+                time.sleep(_retry_after(err) or 5 * 2**attempt)
             except openai.APITimeoutError as err:
                 # a slow model will be just as slow on a retry: move on
-                raise _TryNextModel(LLMError(
-                    f"{model} did not answer within {self.config.timeout:.0f}s. A local model on "
-                    "a CPU can be slow: raise LLM_TIMEOUT, or use a smaller model.")) from err
+                raise _TryNextModel(
+                    LLMError(
+                        f"{model} did not answer within {self.config.timeout:.0f}s. "
+                        "A local model on a CPU can be slow: "
+                        "raise LLM_TIMEOUT, or use a smaller model."
+                    )
+                ) from err
             except openai.APIConnectionError as err:
                 if attempt >= 1:
-                    hint = (" Is Ollama running? Start it with: ollama serve"
-                            if self.config.provider == "ollama" else "")
+                    hint = (
+                        " Is Ollama running? Start it with: ollama serve"
+                        if self.config.provider == "ollama"
+                        else ""
+                    )
                     raise LLMError(f"Could not reach {self.config.base_url}: {err}.{hint}") from err
                 time.sleep(2)
             except openai.APIStatusError as err:
-                error = LLMError(f"{self.config.provider} returned {err.status_code} for {model}: "
-                                 f"{_error_text(err)[:300]}{self._hint(err.status_code, model)}")
+                error = LLMError(
+                    f"{self.config.provider} returned {err.status_code} for {model}: "
+                    f"{_error_text(err)[:300]}{self._hint(err.status_code, model)}"
+                )
                 if err.status_code in RETRYABLE_STATUS:
                     if attempt < 2:
-                        time.sleep(2 * 2 ** attempt)
+                        time.sleep(2 * 2**attempt)
                         continue
                     raise _TryNextModel(error) from err
                 if err.status_code == 404:

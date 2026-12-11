@@ -1,0 +1,388 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-quality-gates",
+  "version": 1,
+  "writes": [
+    {
+      "path": ".claudeignore"
+    },
+    {
+      "path": ".githooks/pre-commit"
+    },
+    {
+      "path": ".githooks/pre-push"
+    },
+    {
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "path": "support-agent/.github/workflows/ci.yml"
+    },
+    {
+      "path": "support-agent/AGENTS.md"
+    },
+    {
+      "path": "support-agent/CLAUDE.md"
+    },
+    {
+      "path": "support-agent/README.md"
+    },
+    {
+      "path": "support-agent/docs/ai-dlc/architecture.md"
+    },
+    {
+      "path": "support-agent/docs/ai-dlc/work-plan.md"
+    },
+    {
+      "path": "support-agent/infra/backend.Dockerfile"
+    },
+    {
+      "path": "support-agent/infra/frontend.Dockerfile"
+    },
+    {
+      "path": "support-agent/scripts/check.sh"
+    },
+    {
+      "path": "support-agent/scripts/task.sh"
+    },
+    {
+      "path": "support-agent/scripts/lib.sh"
+    },
+    {
+      "path": "support-agent/scripts/checks/architecture.py"
+    },
+    {
+      "path": "support-agent/scripts/checks/check_common.py"
+    },
+    {
+      "path": "support-agent/scripts/checks/claude_context.py"
+    },
+    {
+      "path": "support-agent/scripts/checks/docs-report-only.txt"
+    },
+    {
+      "path": "support-agent/scripts/checks/docs_paths.py"
+    },
+    {
+      "path": "support-agent/scripts/checks/file_size.py"
+    },
+    {
+      "path": "support-agent/scripts/checks/gates.conf"
+    },
+    {
+      "path": "support-agent/scripts/checks/lockfiles.py"
+    },
+    {
+      "path": "support-agent/scripts/checks/size-exclusions.txt"
+    },
+    {
+      "path": "support-agent/backend/requirements.in"
+    },
+    {
+      "path": "support-agent/backend/requirements.txt"
+    },
+    {
+      "path": "support-agent/backend/requirements-dev.in"
+    },
+    {
+      "path": "support-agent/backend/requirements-dev.txt"
+    },
+    {
+      "path": "support-agent/backend/pyproject.toml"
+    },
+    {
+      "path": "support-agent/backend/agent/chat.py"
+    },
+    {
+      "path": "support-agent/backend/agent/check_llm.py"
+    },
+    {
+      "path": "support-agent/backend/agent/checker.py"
+    },
+    {
+      "path": "support-agent/backend/agent/context_manager.py"
+    },
+    {
+      "path": "support-agent/backend/agent/llm.py"
+    },
+    {
+      "path": "support-agent/backend/agent/mcp_tools.py"
+    },
+    {
+      "path": "support-agent/backend/agent/orchestrator.py"
+    },
+    {
+      "path": "support-agent/backend/agent/policy_agent.py"
+    },
+    {
+      "path": "support-agent/backend/agent/triage.py"
+    },
+    {
+      "path": "support-agent/backend/agent/util.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/admin.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/admin_demos.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/chat.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/db_viewer.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/health.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/scenarios.py"
+    },
+    {
+      "path": "support-agent/backend/app/api/tools.py"
+    },
+    {
+      "path": "support-agent/backend/app/config.py"
+    },
+    {
+      "path": "support-agent/backend/app/dependencies.py"
+    },
+    {
+      "path": "support-agent/backend/app/main.py"
+    },
+    {
+      "path": "support-agent/backend/app/schemas.py"
+    },
+    {
+      "path": "support-agent/backend/app/services/context_manager.py"
+    },
+    {
+      "path": "support-agent/backend/app/services/mcp_manager.py"
+    },
+    {
+      "path": "support-agent/backend/app/services/scenario_cases.py"
+    },
+    {
+      "path": "support-agent/backend/app/services/session_store.py"
+    },
+    {
+      "path": "support-agent/backend/db/apply_migrations.py"
+    },
+    {
+      "path": "support-agent/backend/db/init_db.py"
+    },
+    {
+      "path": "support-agent/backend/db/seed.py"
+    },
+    {
+      "path": "support-agent/backend/db/seed_data.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/chunker.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/common.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/db.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/embedder.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/knowledge_server.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/mock_gateway.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/orders_server.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/payments_server.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/policy.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/refund_service.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/retriever.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/shipping_server.py"
+    },
+    {
+      "path": "support-agent/backend/mcp_server/tickets_server.py"
+    },
+    {
+      "path": "support-agent/backend/rag/eval_retrieval.py"
+    },
+    {
+      "path": "support-agent/backend/rag/ingest.py"
+    },
+    {
+      "path": "support-agent/backend/tests/conftest.py"
+    },
+    {
+      "path": "support-agent/backend/tests/scripted.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_agent.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_agent_mcp.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_api_structure.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_check_architecture.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_check_claude_context.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_check_docs_paths.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_check_file_size.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_ci_workflow.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_concurrency.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_config_paths.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_context_manager.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_diff_coverage.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_embedder_cache.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_fast_paths.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_frontend_typecheck.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_git_hooks.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_health_ready.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_lockfiles.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_mcp_startup.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_multi_agent.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_orchestrator.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_policy.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_rag.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_skeleton_check.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_task_runner.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_tools.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_ui_database.py"
+    },
+    {
+      "path": "support-agent/frontend/package.json"
+    },
+    {
+      "path": "support-agent/frontend/package-lock.json"
+    },
+    {
+      "path": "support-agent/frontend/vitest.config.ts"
+    },
+    {
+      "path": "support-agent/frontend/eslint.config.js"
+    },
+    {
+      "path": "support-agent/frontend/.prettierrc.json"
+    },
+    {
+      "path": "support-agent/frontend/.prettierignore"
+    },
+    {
+      "path": "support-agent/frontend/index.html"
+    },
+    {
+      "path": "support-agent/frontend/tsconfig.json"
+    },
+    {
+      "path": "support-agent/frontend/src/api/client.test.ts"
+    },
+    {
+      "path": "support-agent/frontend/src/components/chat/ChatPane.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/components/inspector/KnowledgeTab.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/components/inspector/TimelineTab.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/components/layout/TopBar.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/components/modals/DatabaseModal.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/hooks/useChatStream.ts"
+    },
+    {
+      "path": "support-agent/frontend/src/index.css"
+    },
+    {
+      "path": "support-agent/frontend/src/pages/SupportChatPage.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/test/setup.test.tsx"
+    },
+    {
+      "path": "support-agent/frontend/src/test/setup.ts"
+    },
+    {
+      "path": "support-agent/frontend/src/vite-env.d.ts"
+    },
+    {
+      "path": ".gitattributes"
+    },
+    {
+      "path": "support-agent/backend/tests/repo_paths.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_repo_paths.py"
+    },
+    {
+      "path": "support-agent/backend/tests/test_line_endings.py"
+    }
+  ]
+}

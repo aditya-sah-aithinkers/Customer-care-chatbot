@@ -1,11 +1,17 @@
 """MCP tool console, audit log, and mock payment gateway endpoints."""
-from fastapi import APIRouter
+
+import logging
+
+from fastapi import APIRouter, Depends
 
 from app.dependencies import db_connect, manager
+from app.operator import require_operator
 from app.schemas import CallRequest, GatewayRequest
 from app.services.mcp_manager import call_mcp_tool
 
-router = APIRouter(prefix="/api", tags=["tools"])
+# Operator only (u5, FR8.1): 404 with operator mode off, 401 without the token.
+router = APIRouter(prefix="/api", tags=["tools"], dependencies=[Depends(require_operator)])
+log = logging.getLogger(__name__)
 
 
 @router.get("/tools")
@@ -25,7 +31,13 @@ async def get_tools():
                     }
                     for tool in listing.tools
                 ]
-            except Exception:
+            except Exception as exc:  # shown down, as before, and now logged (BR4.1)
+                log.warning(
+                    "component=tool_console event=list_tools_failed server=%s error=%s: %s",
+                    name,
+                    type(exc).__name__,
+                    exc,
+                )
                 entry["status"] = "down"
         grouped[name] = entry
     return grouped

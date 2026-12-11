@@ -1,3 +1,4 @@
+import type { RestoredDraft } from "../../hooks/useChatStream";
 import type { ChatTurnMessage, Customer } from "../../types/api";
 import { Composer } from "./Composer";
 import { CustomerSwitcher } from "./CustomerSwitcher";
@@ -11,6 +12,7 @@ interface ChatPaneProps {
   messages: ChatTurnMessage[];
   activeStage: string | null;
   busy: boolean;
+  restoredDraft?: RestoredDraft | null;
   onSend: (text: string) => void;
   onNewChat: () => void;
 }
@@ -22,6 +24,7 @@ export function ChatPane({
   messages,
   activeStage,
   busy,
+  restoredDraft = null,
   onSend,
   onNewChat,
 }: ChatPaneProps) {
@@ -30,7 +33,9 @@ export function ChatPane({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 sm:px-8">
         <div>
           <h1 className="text-sm font-semibold text-stone-900">Morrow Assistant</h1>
-          <p className="text-xs text-stone-500">Answers from shop policies and real order records</p>
+          <p className="text-xs text-stone-500">
+            Answers from shop policies and real order records
+          </p>
         </div>
         <CustomerSwitcher
           customers={customers}
@@ -44,7 +49,12 @@ export function ChatPane({
         <SuggestionChips visible={messages.length === 0 && !busy} onPick={onSend} />
       </div>
 
-      <Composer disabled={busy || !selectedCustomer} onSend={onSend} onNewChat={onNewChat} />
+      <Composer
+        disabled={busy || !selectedCustomer}
+        onSend={onSend}
+        onNewChat={onNewChat}
+        restoredDraft={restoredDraft}
+      />
     </section>
   );
 }

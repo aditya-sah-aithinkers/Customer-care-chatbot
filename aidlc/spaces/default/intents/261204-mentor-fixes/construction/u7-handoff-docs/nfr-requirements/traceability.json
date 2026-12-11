@@ -1,0 +1,26 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u7-handoff-docs",
+  "upstream_ids": [
+    "NFR1",
+    "NFR5",
+    "NFR7"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.10"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.30, NFR5.31, NFR5.32"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "NFR7.10, NFR7.11, NFR7.12"
+    }
+  ]
+}

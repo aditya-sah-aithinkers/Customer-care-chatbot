@@ -1,0 +1,14 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u5-operator-security",
+  "upstream_ids": [
+    "NFR5"
+  ],
+  "coverage": [
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.1, NFR5.2, NFR5.3, NFR5.4, NFR5.5, NFR5.6, NFR5.7, NFR5.8, NFR5.10, NFR5.11, NFR5.12, NFR5.13, NFR5.14, NFR5.15, NFR5.16, NFR5.17, NFR5.18, NFR9.13, NFR9.14, NFR5.9, NFR5.19"
+    }
+  ]
+}

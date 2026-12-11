@@ -1,0 +1,9 @@
+# Development and CI tools. Compile the hashed lock with:
+#   uv pip compile --universal --python-version 3.11 --generate-hashes backend/requirements-dev.in -o backend/requirements-dev.txt
+# Install with: pip install --require-hashes -r backend/requirements-dev.txt
+-r requirements.in
+pytest
+pytest-cov
+ruff
+diff-cover
+pip-audit

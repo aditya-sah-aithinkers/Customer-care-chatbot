@@ -3,7 +3,8 @@
 The refund rules are pure functions (no database), so they are easy to test.
 The two lookup helpers at the top touch the database through a cursor you pass in.
 """
-from datetime import date, datetime, timedelta, timezone
+
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 from common import NOT_FOUND_MSG, ToolError
@@ -67,19 +68,20 @@ def refund_denial(
     more than what is left, above the cumulative auto-refund limit.
     A confirmed lost package skips the first three: the customer never got it.
     """
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     if not lost_report:
         if status != "delivered":
             return ("NOT_DELIVERED", f"Order is {status}, so it cannot be returned yet.")
         if delivered_at is None or now > delivered_at + timedelta(days=RETURN_WINDOW_DAYS):
-            return ("WINDOW_EXPIRED",
-                    f"The {RETURN_WINDOW_DAYS}-day return window has passed.")
+            return ("WINDOW_EXPIRED", f"The {RETURN_WINDOW_DAYS}-day return window has passed.")
         if has_non_returnable:
             return ("NOT_RETURNABLE", "This order contains final-sale items.")
     if amount > remaining:
         return ("EXCEEDS_BALANCE", f"Only {remaining:.2f} is left to refund on this order.")
     if apply_limit and already_refunded + amount > AUTO_REFUND_LIMIT:
-        return ("NEEDS_HUMAN",
-                f"Refunds above {AUTO_REFUND_LIMIT} total per order need a human. "
-                "Create an escalation.")
+        return (
+            "NEEDS_HUMAN",
+            f"Refunds above {AUTO_REFUND_LIMIT} total per order need a human. "
+            "Create an escalation.",
+        )
     return None

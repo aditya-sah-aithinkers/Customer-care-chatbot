@@ -9,6 +9,7 @@ Two safety rules are enforced HERE, in code, not in the prompt:
      the tool and the request, so the same request always gets the same key and a retry
      can never refund twice.
 """
+
 import copy
 import hashlib
 import json
@@ -27,7 +28,8 @@ HIDDEN_FROM_MODEL = ("customer_email", "idempotency_key")
 # Tools the model does not get. The chat customer is already signed in, and every order tool checks
 # that the order belongs to them, so verify_customer only cost the model a slow extra step.
 TOOLS_NOT_FOR_MODEL = {"verify_customer"}
-# Free text must not change the key: the same refund with a reworded reason is still the same refund.
+# Free text must not change the key: the same refund with a reworded reason is still the
+# same refund.
 KEY_IGNORES = {"reason", "details", "summary", "note", "body", "subject"}
 
 
@@ -66,10 +68,10 @@ def to_openai_tool(tool):
     # idempotency_key when retrying": we handle that, and mentioning it would confuse the model.
     sentences = re.split(r"(?<=[.!?])\s+", " ".join((tool.description or "").split()))
     description = " ".join(s for s in sentences if not any(h in s for h in HIDDEN_FROM_MODEL))
-    return {"type": "function", "function": {
-        "name": tool.name,
-        "description": description,
-        "parameters": schema}}
+    return {
+        "type": "function",
+        "function": {"name": tool.name, "description": description, "parameters": schema},
+    }
 
 
 class McpTools:
@@ -77,10 +79,10 @@ class McpTools:
 
     def __init__(self, servers_file=None):
         self.servers_file = Path(servers_file or ROOT / "servers.json")
-        self.tools = {}      # tool name -> MCP tool description
-        self.routes = {}     # tool name -> session of the server that owns it
+        self.tools = {}  # tool name -> MCP tool description
+        self.routes = {}  # tool name -> session of the server that owns it
         self.server_of = {}  # tool name -> server name (for display)
-        self.status = {}     # server name -> "up" / "down"
+        self.status = {}  # server name -> "up" / "down"
         self.errors = {}
 
     async def _register(self, name, session):
@@ -108,8 +110,9 @@ class McpTools:
         servers = json.loads(self.servers_file.read_text())["servers"]
         for name, spec in servers.items():
             try:
-                params = StdioServerParameters(command=sys.executable, args=spec["args"],
-                                               cwd=ROOT, env=os.environ.copy())
+                params = StdioServerParameters(
+                    command=sys.executable, args=spec["args"], cwd=ROOT, env=os.environ.copy()
+                )
                 read, write = await self._stack.enter_async_context(stdio_client(params))
                 session = await self._stack.enter_async_context(ClientSession(read, write))
                 await session.initialize()
@@ -124,8 +127,11 @@ class McpTools:
         await self._stack.aclose()
 
     def openai_tools(self):
-        return [to_openai_tool(tool) for name, tool in self.tools.items()
-                if name not in TOOLS_NOT_FOR_MODEL]
+        return [
+            to_openai_tool(tool)
+            for name, tool in self.tools.items()
+            if name not in TOOLS_NOT_FOR_MODEL
+        ]
 
     def prepare_args(self, name, args, session_id, customer_email):
         """What actually gets sent: unknown params dropped, identity and key filled in by us."""
@@ -137,7 +143,9 @@ class McpTools:
         if "customer_email" in props:
             clean["customer_email"] = customer_email
         if "idempotency_key" in props:
-            basis = {k: v for k, v in clean.items() if k not in KEY_IGNORES and k != "customer_email"}
+            basis = {
+                k: v for k, v in clean.items() if k not in KEY_IGNORES and k != "customer_email"
+            }
             digest = hashlib.sha256(
                 f"{session_id}|{name}|{json.dumps(basis, sort_keys=True, default=str)}".encode()
             ).hexdigest()[:24]
@@ -147,7 +155,11 @@ class McpTools:
     async def call(self, name, arguments):
         session = self.routes.get(name)
         if session is None:
-            return {"success": False, "code": "UNKNOWN_TOOL", "message": f"There is no tool called '{name}'."}
+            return {
+                "success": False,
+                "code": "UNKNOWN_TOOL",
+                "message": f"There is no tool called '{name}'.",
+            }
         try:
             result = await session.call_tool(name, arguments)
             text = result.content[0].text if result.content else ""

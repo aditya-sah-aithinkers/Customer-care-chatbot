@@ -14,6 +14,7 @@ says "I'm not sure" instead of making something up.
 Run this after every change to the documents, the chunking or the embedding model.
 Exits with an error code if hit@k is below --min-hit, so you can use it as a check.
 """
+
 import argparse
 import json
 import statistics
@@ -28,8 +29,10 @@ from embedder import get_embedder  # noqa: E402
 
 
 def matches(result, expected):
-    return any(result["source"] == src and needle.lower() in result["heading"].lower()
-               for src, needle in expected)
+    return any(
+        result["source"] == src and needle.lower() in result["heading"].lower()
+        for src, needle in expected
+    )
 
 
 def main():
@@ -64,19 +67,28 @@ def main():
         out_best.append(found["best_similarity"] or 0.0)
         out_confident += found["confident"]
         if args.verbose:
-            print(f"  out-of-scope sim={found['best_similarity']} confident={found['confident']}  {question}")
+            print(
+                f"  out-of-scope sim={found['best_similarity']} "
+                f"confident={found['confident']}  {question}"
+            )
 
     n = len(data["in_scope"])
     in_ok = sum(s >= threshold for s in in_best)
     print(f"Embedder: {embedder.name}   confidence threshold: {threshold}")
     print(f"In-scope questions: {n}")
-    print(f"  hit@1: {hit1 / n:.0%}   hit@{args.top_k}: {hitk / n:.0%}   MRR: {statistics.mean(reciprocal):.2f}")
+    print(
+        f"  hit@1: {hit1 / n:.0%}   hit@{args.top_k}: {hitk / n:.0%}   "
+        f"MRR: {statistics.mean(reciprocal):.2f}"
+    )
     print(f"  marked confident: {in_ok}/{n}")
     print(f"Out-of-scope questions: {len(out_best)}")
     print(f"  wrongly marked confident: {out_confident}/{len(out_best)}")
 
     p10 = sorted(in_best)[max(0, int(0.1 * n) - 1)]
-    print(f"\nBest-similarity ranges: in-scope low end {p10:.2f}, out-of-scope highest {max(out_best):.2f}")
+    print(
+        f"\nBest-similarity ranges: in-scope low end {p10:.2f}, "
+        f"out-of-scope highest {max(out_best):.2f}"
+    )
     if max(out_best) < p10:
         print(f"Suggested RAG_MIN_SIMILARITY: {(max(out_best) + p10) / 2:.2f}")
     else:

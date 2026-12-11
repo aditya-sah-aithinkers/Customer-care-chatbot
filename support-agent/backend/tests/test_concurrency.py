@@ -14,17 +14,18 @@ def _simultaneous_calls(callables):
         return [future.result() for future in futures]
 
 
-def test_concurrent_distinct_refunds_respect_remaining_balance(
-        server, test_pool, write_scope):
+def test_concurrent_distinct_refunds_respect_remaining_balance(server, test_pool, write_scope):
     key, _ = write_scope
-    results = _simultaneous_calls([
-        lambda: server.issue_refund(
-            "E1007", "omar@example.com", 20.00, "concurrent", key("concurrent-a")
-        ),
-        lambda: server.issue_refund(
-            "E1007", "omar@example.com", 20.00, "concurrent", key("concurrent-b")
-        ),
-    ])
+    results = _simultaneous_calls(
+        [
+            lambda: server.issue_refund(
+                "E1007", "omar@example.com", 20.00, "concurrent", key("concurrent-a")
+            ),
+            lambda: server.issue_refund(
+                "E1007", "omar@example.com", 20.00, "concurrent", key("concurrent-b")
+            ),
+        ]
+    )
     assert sum(result["success"] is True for result in results) == 1
     denied = next(result for result in results if result["success"] is False)
     assert denied["code"] == "EXCEEDS_BALANCE"
@@ -47,14 +48,16 @@ def test_concurrent_distinct_refunds_respect_remaining_balance(
 def test_concurrent_same_key_creates_one_refund(server, test_pool, write_scope):
     key, _ = write_scope
     shared_key = key("shared")
-    results = _simultaneous_calls([
-        lambda: server.issue_refund(
-            "E1001", "ravi@example.com", 20.00, "same concurrent request", shared_key
-        ),
-        lambda: server.issue_refund(
-            "E1001", "ravi@example.com", 20.00, "same concurrent request", shared_key
-        ),
-    ])
+    results = _simultaneous_calls(
+        [
+            lambda: server.issue_refund(
+                "E1001", "ravi@example.com", 20.00, "same concurrent request", shared_key
+            ),
+            lambda: server.issue_refund(
+                "E1001", "ravi@example.com", 20.00, "same concurrent request", shared_key
+            ),
+        ]
+    )
     assert all(result["success"] is True for result in results)
     with test_pool.connection() as conn:
         count = conn.execute(

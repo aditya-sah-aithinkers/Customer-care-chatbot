@@ -1,0 +1,62 @@
+{
+  "stage": "functional-design",
+  "unit": "u7-handoff-docs",
+  "upstream_ids": [
+    "FR2.1",
+    "FR8.3",
+    "FR9.1",
+    "FR9.2",
+    "FR9.3",
+    "FR10.1",
+    "FR10.2",
+    "FR10.3",
+    "FR10.4"
+  ],
+  "coverage": [
+    {
+      "id": "FR2.1",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "FR8.3",
+      "status": "OK",
+      "target": "BR4.1"
+    },
+    {
+      "id": "FR9.1",
+      "status": "OK",
+      "target": "BR2.1, BR2.2"
+    },
+    {
+      "id": "FR9.2",
+      "status": "OK",
+      "target": "BR3.1"
+    },
+    {
+      "id": "FR9.3",
+      "status": "OK",
+      "target": "BR4.1"
+    },
+    {
+      "id": "FR10.1",
+      "status": "OK",
+      "target": "BR5.1"
+    },
+    {
+      "id": "FR10.2",
+      "status": "OK",
+      "target": "BR5.1"
+    },
+    {
+      "id": "FR10.3",
+      "status": "OK",
+      "target": "BR5.1"
+    },
+    {
+      "id": "FR10.4",
+      "status": "OK",
+      "target": "BR6.1"
+    }
+  ]
+}

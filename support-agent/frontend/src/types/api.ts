@@ -23,12 +23,20 @@ export interface LlmStatus {
   };
 }
 
+/** GET /api/operator/status: `authorized` only when a Bearer token was sent. */
+export interface OperatorStatus {
+  enabled: boolean;
+  authorized?: boolean;
+}
+
 export interface ChatTurnMessage {
   id: string;
   role: "user" | "assistant" | "system";
   text: string;
   meta?: string;
   error?: boolean;
+  /** An informational system message (for example, a new session was started). */
+  notice?: boolean;
 }
 
 export interface TimelineItem {
@@ -41,11 +49,14 @@ export interface TimelineItem {
   elapsedMs?: number;
 }
 
+/** One `search_policy` result, as the knowledge MCP server sends it (`text`, `similarity`). */
 export interface KnowledgePassage {
   source: string;
   heading: string;
-  content: string;
-  score?: number;
+  text: string;
+  similarity?: number | null;
+  rank?: number;
+  matched_by?: string[];
 }
 
 export type SseEvent =

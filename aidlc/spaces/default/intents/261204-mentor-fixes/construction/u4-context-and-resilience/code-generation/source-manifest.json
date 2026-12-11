@@ -1,0 +1,29 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-context-and-resilience",
+  "version": 1,
+  "writes": [
+    { "path": "support-agent/backend/agent/context_manager.py" },
+    { "path": "support-agent/backend/agent/summary_facts.py" },
+    { "path": "support-agent/backend/agent/policy_agent.py" },
+    { "path": "support-agent/backend/agent/orchestrator.py" },
+    { "path": "support-agent/backend/app/services/session_store.py" },
+    { "path": "support-agent/backend/app/services/chat_turns.py" },
+    { "path": "support-agent/backend/app/api/chat.py" },
+    { "path": "support-agent/backend/app/api/tools.py" },
+    { "path": "support-agent/backend/app/api/admin.py" },
+    { "path": "support-agent/backend/tests/test_reset.py" },
+    { "path": "support-agent/docs/ai-dlc/architecture.md" },
+    { "path": "support-agent/backend/app/config.py" },
+    { "path": "support-agent/backend/app/schemas.py" },
+    { "path": "support-agent/backend/tests/conftest.py" },
+    { "path": "support-agent/backend/tests/session_helpers.py" },
+    { "path": "support-agent/backend/tests/context_helpers.py" },
+    { "path": "support-agent/backend/tests/test_context_bounds.py" },
+    { "path": "support-agent/backend/tests/test_session_rebuild.py" },
+    { "path": "support-agent/backend/tests/test_chat_sessions.py" },
+    { "path": "support-agent/backend/tests/test_swallowed_errors.py" },
+    { "path": "support-agent/docs/api-contract.md" },
+    { "path": "support-agent/docs/ai-dlc/work-plan.md" }
+  ]
+}

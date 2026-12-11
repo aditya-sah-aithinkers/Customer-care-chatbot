@@ -64,6 +64,26 @@
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
 
+- ALWAYS follow AI-DLC for all work in this repository. (affirmed 2026-12-04)
+
+- ALWAYS use test-driven development (the superpowers test-driven-development skill) during Code Generation. (affirmed 2026-12-04)
+
+- ALWAYS use systematic debugging (the superpowers systematic-debugging skill) for any bug before proposing a fix. (affirmed 2026-12-04)
+
+- ALWAYS run an `/impeccable` critique of the chat UI before changing it. (affirmed 2026-12-04)
+
+- ALWAYS ask the person before changing the Triage -> Policy -> Checker flow. (affirmed 2026-12-04)
+
+- ALWAYS ask the person before changing any MCP tool's inputs or outputs. (affirmed 2026-12-04)
+
+- ALWAYS keep a checklist that maps each mentor issue to the change made and the test that proves it is fixed. (affirmed 2026-12-04)
+
+- ALWAYS run the local check script (pre-commit/pre-push hook) before every squash-merge into `main`, and stop the merge when it fails. (affirmed 2026-12-04)
+
+- ALWAYS keep at least 80% line coverage on new and changed code. (affirmed 2026-12-04)
+
+- ALWAYS prove the first unit end to end with `docker compose up` plus a scripted chat question that returns a grounded policy answer before later units start. (affirmed 2026-12-04)
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->

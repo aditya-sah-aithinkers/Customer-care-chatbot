@@ -1,0 +1,2 @@
+# Docs whose broken paths the docs-path check prints but does not fail on (FR9.4).
+# Empty since u7 merged and removed the stale SETUP/RAG_SETUP/AGENT_SETUP guides (FR9.1).

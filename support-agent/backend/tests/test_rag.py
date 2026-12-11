@@ -4,6 +4,7 @@ These run with the offline 'hash' embedder (set in conftest.py), so they check t
 PIPELINE, not the quality of a real embedding model. Measure real quality on your own
 machine with:  python rag/eval_retrieval.py
 """
+
 import json
 import shutil
 import sys
@@ -17,13 +18,21 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "rag"))
 import ingest  # noqa: E402
 
-
 # --------------------------------------------------------------- chunking ---
 
+
 def test_chunks_follow_headings():
-    text = "# Guide\n\nIntro text.\n\n## One\nFirst body.\n\n### Deep\nDeep body.\n\n## Two\nSecond body.\n"
+    text = (
+        "# Guide\n\nIntro text.\n\n## One\nFirst body.\n\n"
+        "### Deep\nDeep body.\n\n## Two\nSecond body.\n"
+    )
     chunks = chunker.chunk_markdown(text)
-    assert [c["heading"] for c in chunks] == ["Guide", "Guide > One", "Guide > One > Deep", "Guide > Two"]
+    assert [c["heading"] for c in chunks] == [
+        "Guide",
+        "Guide > One",
+        "Guide > One > Deep",
+        "Guide > Two",
+    ]
     assert chunks[1]["content"] == "First body."
 
 
@@ -47,36 +56,49 @@ def test_every_knowledge_document_chunks_cleanly():
 
 # -------------------------------------------------------------- ingestion ---
 
+
 def test_ingest_is_idempotent_and_detects_changes(db, tmp_path):
     total = db.execute("SELECT count(*) AS n FROM kb_chunks").fetchone()["n"]
     assert total > 20
 
+    files = len(list((ROOT / "knowledge").glob("*.md")))
     again = ingest.run()
-    assert again["embedded_chunks"] == 0 and again["unchanged_files"] == again["files"]
+    assert (again["added"], again["reindexed"], again["unchanged"]) == (0, 0, files)
 
     work = tmp_path / "knowledge"
     shutil.copytree(ROOT / "knowledge", work)
     try:
-        assert ingest.run(work)["embedded_chunks"] == 0              # same text -> nothing to do
+        same = ingest.run(work)  # same text -> nothing to do
+        assert (same["reindexed"], same["unchanged"]) == (0, files)
         with open(work / "faq.md", "a", encoding="utf-8") as f:
             f.write("\n## Do you ship to space?\nNot yet, but we are thinking about it.\n")
         changed = ingest.run(work)
-        assert changed["unchanged_files"] == changed["files"] - 1     # only faq.md was re-embedded
-        assert changed["embedded_chunks"] >= 1
-        assert db.execute("SELECT count(*) AS n FROM kb_chunks WHERE heading LIKE '%space%'"
-                          ).fetchone()["n"] == 1
+        assert (changed["reindexed"], changed["unchanged"]) == (1, files - 1)  # only faq.md
+        assert (
+            db.execute(
+                "SELECT count(*) AS n FROM kb_chunks WHERE heading LIKE '%space%'"
+            ).fetchone()["n"]
+            == 1
+        )
     finally:
-        ingest.run()                                                  # restore the real documents
-    assert db.execute("SELECT count(*) AS n FROM kb_chunks WHERE heading LIKE '%space%'"
-                      ).fetchone()["n"] == 0
+        ingest.run()  # restore the real documents
+    assert (
+        db.execute("SELECT count(*) AS n FROM kb_chunks WHERE heading LIKE '%space%'").fetchone()[
+            "n"
+        ]
+        == 0
+    )
 
 
-def test_rebuild_re_embeds_everything():
-    stats = ingest.run(rebuild=True)
-    assert stats["embedded_chunks"] == stats["chunks"] > 0
+def test_sync_rebuild_re_embeds_everything():
+    files = len(list((ROOT / "knowledge").glob("*.md")))
+    report = ingest.run(sync=True, rebuild=True)
+    assert (report["reindexed"], report["unchanged"], report["removed"]) == (files, 0, 0)
+    assert report["chunks_total"] > 0
 
 
 # -------------------------------------------------------------- retrieval ---
+
 
 def top_headings(question, k=3):
     return [r["heading"] for r in retriever.search(question, top_k=k)["results"]]
@@ -101,8 +123,11 @@ def test_overall_retrieval_quality_gate():
     hits = 0
     for item in data["in_scope"]:
         found = retriever.search(item["q"], top_k=4)["results"]
-        hits += any(r["source"] == src and needle.lower() in r["heading"].lower()
-                    for r in found for src, needle in item["expected"])
+        hits += any(
+            r["source"] == src and needle.lower() in r["heading"].lower()
+            for r in found
+            for src, needle in item["expected"]
+        )
     assert hits / len(data["in_scope"]) >= 0.85
 
 
@@ -120,19 +145,23 @@ def test_exact_terms_are_found_by_keywords():
 
 # ------------------------------------------------------------------ tools ---
 
+
 def test_search_policy_tool_and_audit(db):
     res = knowledge.search_policy("How long do I have to return something?", 3)
     assert res["success"] and res["confident"] and len(res["results"]) == 3
     assert "Return window" in res["results"][0]["heading"]
     assert res["results"][0]["source"] == "returns_and_refunds.md"
-    row = db.execute("SELECT outcome, detail FROM audit_log WHERE tool = 'search_policy'"
-                     " ORDER BY audit_id DESC LIMIT 1").fetchone()
+    row = db.execute(
+        "SELECT outcome, detail FROM audit_log WHERE tool = 'search_policy'"
+        " ORDER BY audit_id DESC LIMIT 1"
+    ).fetchone()
     assert row["outcome"] == "ok" and row["detail"] == "confident"
 
     unsure = knowledge.search_policy("What is the recipe for pasta carbonara?")
     assert unsure["success"] and unsure["confident"] is False
-    row = db.execute("SELECT detail FROM audit_log WHERE tool = 'search_policy'"
-                     " ORDER BY audit_id DESC LIMIT 1").fetchone()
+    row = db.execute(
+        "SELECT detail FROM audit_log WHERE tool = 'search_policy' ORDER BY audit_id DESC LIMIT 1"
+    ).fetchone()
     assert row["detail"] == "low_confidence"
 
 
@@ -152,16 +181,32 @@ def test_list_policy_documents():
     assert sources["returns_and_refunds.md"]["title"] == "Returns and refunds"
 
 
-def test_retrieval_works_after_source_files_removed(db, tmp_path, monkeypatch):
-    """Once ingested into pgvector (kb_chunks), querying does not depend on knowledge/*.md on disk."""
-    empty_knowledge_dir = tmp_path / "empty_knowledge"
-    empty_knowledge_dir.mkdir()
-    monkeypatch.setattr(ingest, "KNOWLEDGE_DIR", empty_knowledge_dir)
+def test_retrieval_works_after_source_files_removed(db, tmp_path, restore_kb):
+    """Once ingested into pgvector (kb_chunks), querying does not depend on knowledge/*.md.
 
-    assert list(empty_knowledge_dir.glob("*.md")) == []
-    res = knowledge.search_policy("How long do I have to return something?", 3)
-    assert res["success"] and res["confident"]
-    assert res["results"][0]["source"] == "returns_and_refunds.md"
+    The policy files really leave knowledge/ (moved to a temp folder, moved back after) and
+    a plain ingest runs while they are gone: it must keep every chunk (mentor #23, BR1.1).
+    The full chat-pipeline answer is checked in test_kb_end_to_end.py.
+    """
+    folder = ROOT / "knowledge"
+    stash = tmp_path / "stash"
+    stash.mkdir()
+    before = db.execute("SELECT count(*) AS n FROM kb_chunks").fetchone()["n"]
+    moved = [shutil.move(str(p), stash / p.name) for p in folder.glob("*.md")]
+    try:
+        assert moved and list(folder.glob("*.md")) == []
+        report = ingest.run()
+        assert report["removed"] == 0 and len(report["orphaned"]) == len(moved)
+        assert db.execute("SELECT count(*) AS n FROM kb_chunks").fetchone()["n"] == before
 
-    docs = knowledge.list_policy_documents()
-    assert docs["success"] and len(docs["documents"]) >= 5
+        res = knowledge.search_policy("How long do I have to return something?", 3)
+        assert res["success"] and res["confident"]
+        assert res["results"][0]["source"] == "returns_and_refunds.md"
+        assert "30 days" in res["results"][0]["text"]
+
+        docs = knowledge.list_policy_documents()
+        assert docs["success"] and len(docs["documents"]) == len(moved)
+    finally:
+        for path in stash.glob("*.md"):
+            shutil.move(str(path), folder / path.name)
+    assert len(list(folder.glob("*.md"))) == len(moved)

@@ -11,6 +11,10 @@ node_modules/
 dist/
 build/
 coverage/
+coverage.xml
+.coverage
+*.tsbuildinfo
+.ruff_cache/
 .DS_Store
 
 # BEGIN AI-DLC:gitignore

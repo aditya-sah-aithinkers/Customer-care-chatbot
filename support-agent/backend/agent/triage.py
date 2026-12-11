@@ -18,6 +18,7 @@ The model's answer is validated before anyone uses it:
   - an order number the customer never wrote is thrown away (models make them up)
   - if the model's reply is not usable JSON, we fall back to 'other' and carry on
 """
+
 import asyncio
 import re
 from dataclasses import dataclass
@@ -26,8 +27,16 @@ from agent.llm import LLMError
 from agent.prompts import TRIAGE_PROMPT
 from agent.util import parse_json_object
 
-INTENTS = ("refund_request", "cancel_order", "delivery_issue", "order_status",
-           "policy_question", "human_request", "off_topic", "other")
+INTENTS = (
+    "refund_request",
+    "cancel_order",
+    "delivery_issue",
+    "order_status",
+    "policy_question",
+    "human_request",
+    "off_topic",
+    "other",
+)
 
 
 @dataclass
@@ -36,12 +45,14 @@ class Triage:
     order_id: str | None = None
     urgency: str = "normal"
     summary: str = ""
-    ok: bool = True          # False when the model's answer could not be used
-    source: str = "model"    # "rules" or "model"
+    ok: bool = True  # False when the model's answer could not be used
+    source: str = "model"  # "rules" or "model"
 
     def hint(self):
-        text = (f"intent={self.intent}; order number the customer wrote: "
-                f"{self.order_id or 'none'}; urgency={self.urgency}")
+        text = (
+            f"intent={self.intent}; order number the customer wrote: "
+            f"{self.order_id or 'none'}; urgency={self.urgency}"
+        )
         return f"{text}; summary: {self.summary}" if self.summary else text
 
 
@@ -57,23 +68,68 @@ def _words(*patterns):
 
 
 URGENT = _words(r"fraud\w*", "scam", "chargeback", "lawyer", "legal", "sue", "court", "police")
-GREETING = re.compile(r"^\s*(?:hi|hello|hey|thanks?|thank you|thx|ok|okay|bye|good (?:morning|evening))"
-                      r"(?:\s+there)?[\s!.]*$")
-HUMAN = _words("human", "real person", "speak (?:to|with)", "talk (?:to|with)", "manager",
-               "supervisor", r"complain\w*")
+GREETING = re.compile(
+    r"^\s*(?:hi|hello|hey|thanks?|thank you|thx|ok|okay|bye|good (?:morning|evening))"
+    r"(?:\s+there)?[\s!.]*$"
+)
+HUMAN = _words(
+    "human",
+    "real person",
+    "speak (?:to|with)",
+    "talk (?:to|with)",
+    "manager",
+    "supervisor",
+    r"complain\w*",
+)
 CANCEL = _words(r"cancel\w*")
-REFUND = _words(r"refund\w*", r"return\w*", "money back", "send (?:it|them|this) back", "exchange",
-                "does ?n'?t fit", "does not fit", "too (?:small|big|large|tight|loose)",
-                "wrong (?:size|item|colou?r)", "faulty", "broken", "defective")
-DELIVERY = _words(r"where(?:'s| is| are)", r"track\w*", "parcel", "package", r"deliver\w*",
-                  "shipping", "shipment", "shipped", r"arriv\w*", "lost", "missing", "damaged",
-                  "late", "delayed")
+REFUND = _words(
+    r"refund\w*",
+    r"return\w*",
+    "money back",
+    "send (?:it|them|this) back",
+    "exchange",
+    "does ?n'?t fit",
+    "does not fit",
+    "too (?:small|big|large|tight|loose)",
+    "wrong (?:size|item|colou?r)",
+    "faulty",
+    "broken",
+    "defective",
+)
+DELIVERY = _words(
+    r"where(?:'s| is| are)",
+    r"track\w*",
+    "parcel",
+    "package",
+    r"deliver\w*",
+    "shipping",
+    "shipment",
+    "shipped",
+    r"arriv\w*",
+    "lost",
+    "missing",
+    "damaged",
+    "late",
+    "delayed",
+)
 STATUS = _words("order", "status")
 QUESTION = re.compile(r"^\s*(?:how|what|what's|can|do|does|is|are|which|when)\b|\?\s*$")
-POLICY_TOPIC = _words("polic(?:y|ies)", r"return\w*", r"refund\w*", r"ship\w*", r"deliver\w*",
-                      "store credit", r"gift cards?", "final[- ]sale", "clearance", r"cancel\w*",
-                      "fees?", "rules?", "window")
-PERSONAL = _words("my", "mine", "i want", "i'd like", "please")   # about the customer's own order
+POLICY_TOPIC = _words(
+    "polic(?:y|ies)",
+    r"return\w*",
+    r"refund\w*",
+    r"ship\w*",
+    r"deliver\w*",
+    "store credit",
+    r"gift cards?",
+    "final[- ]sale",
+    "clearance",
+    r"cancel\w*",
+    "fees?",
+    "rules?",
+    "window",
+)
+PERSONAL = _words("my", "mine", "i want", "i'd like", "please")  # about the customer's own order
 
 
 def rule_triage(user_text):
@@ -90,7 +146,12 @@ def rule_triage(user_text):
         return result("other")
     if HUMAN.search(text):
         return result("human_request")
-    if not order_id and QUESTION.search(text) and POLICY_TOPIC.search(text)             and not PERSONAL.search(text):
+    if (
+        not order_id
+        and QUESTION.search(text)
+        and POLICY_TOPIC.search(text)
+        and not PERSONAL.search(text)
+    ):
         return result("policy_question")
     if CANCEL.search(text):
         return result("cancel_order")
@@ -112,8 +173,10 @@ async def triage(llm, user_text):
 
 
 async def run_triage(llm, user_text):
-    messages = [{"role": "system", "content": TRIAGE_PROMPT},
-                {"role": "user", "content": user_text}]
+    messages = [
+        {"role": "system", "content": TRIAGE_PROMPT},
+        {"role": "user", "content": user_text},
+    ]
     try:
         reply = await asyncio.to_thread(llm.complete, messages, None, 0)
     except LLMError:
@@ -131,8 +194,9 @@ async def run_triage(llm, user_text):
     else:
         # keep it only if the customer really wrote it, spelled the way they wrote it
         # (order ids are not always upper case, e.g. test orders like T7f5fe8...)
-        found = re.search(rf"(?<![A-Za-z0-9]){re.escape(order_id.strip())}(?![A-Za-z0-9])",
-                          user_text, re.I)
+        found = re.search(
+            rf"(?<![A-Za-z0-9]){re.escape(order_id.strip())}(?![A-Za-z0-9])", user_text, re.I
+        )
         order_id = found.group(0) if found else None
     urgency = "high" if str(data.get("urgency", "")).strip().lower() == "high" else "normal"
     return Triage(intent, order_id, urgency, str(data.get("summary", ""))[:200], True)

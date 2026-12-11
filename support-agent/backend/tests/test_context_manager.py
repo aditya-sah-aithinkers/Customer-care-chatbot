@@ -1,4 +1,5 @@
 """Unit tests for runtime context-window management and compaction."""
+
 from app.services.context_manager import ContextManager, estimate_tokens
 
 
@@ -22,7 +23,13 @@ def test_context_manager_compacts_old_turns_without_breaking_tool_pairs():
         {
             "role": "assistant",
             "content": "",
-            "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "get_order_status", "arguments": '{"order_id":"E1001"}'}}],
+            "tool_calls": [
+                {
+                    "id": "c1",
+                    "type": "function",
+                    "function": {"name": "get_order_status", "arguments": '{"order_id":"E1001"}'},
+                }
+            ],
         },
         {"role": "tool", "tool_call_id": "c1", "content": '{"status":"delivered"}'},
         {"role": "assistant", "content": "Order E1001 is delivered. " + ("x" * 180)},
@@ -37,7 +44,8 @@ def test_context_manager_compacts_old_turns_without_breaking_tool_pairs():
     # Latest unit kept cleanly, no orphaned tool messages
     assert fitted[-2]["content"] == "Now check order E1002 please."
     assert fitted[-1]["content"] == "Checking order E1002 now."
-    assert not any(m.get("role") == "tool" and not any(
-        prev.get("tool_calls") for prev in fitted[:i]
-    ) for i, m in enumerate(fitted))
+    assert not any(
+        m.get("role") == "tool" and not any(prev.get("tool_calls") for prev in fitted[:i])
+        for i, m in enumerate(fitted)
+    )
     assert estimate_tokens(fitted) > 0

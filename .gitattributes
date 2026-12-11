@@ -1,0 +1,4 @@
+# Shell scripts and git hooks must keep LF endings on every checkout,
+# or Bash fails on the trailing carriage return (Windows core.autocrlf=true).
+*.sh text eol=lf
+.githooks/* text eol=lf

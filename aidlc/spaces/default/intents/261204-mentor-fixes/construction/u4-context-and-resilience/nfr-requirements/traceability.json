@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u4-context-and-resilience",
+  "upstream_ids": [
+    "NFR6",
+    "NFR9"
+  ],
+  "coverage": [
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.1, NFR6.2, NFR6.3, NFR6.4, NFR6.5, NFR6.6, NFR6.7, NFR6.8, NFR6.9, NFR6.10, NFR6.11"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.1, NFR9.2, NFR9.3, NFR9.4, NFR9.5, NFR9.6, NFR9.7, NFR9.8, NFR9.9"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "FR3.1",
+    "FR5.1",
+    "FR5.2",
+    "FR11.6",
+    "NFR4.1",
+    "NFR8.1",
+    "NFR8.2",
+    "NFR8.3",
+    "NFR8.4",
+    "NFR9.1",
+    "NFR9.2",
+    "NFR9.3",
+    "NFR9.4",
+    "NFR4.2",
+    "NFR8.5",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR8.6",
+    "NFR8.7",
+    "NFR8.8",
+    "NFR8.9",
+    "NFR8.10",
+    "NFR8.11",
+    "NFR8.12",
+    "NFR8.13",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR3.1",
+    "BR3.2",
+    "BR3.3",
+    "BR3.4",
+    "BR4.1",
+    "BR4.2",
+    "BR4.3",
+    "BR4.4",
+    "BR4.5"
+  ],
+  "coverage": [
+    {
+      "id": "FR3.1",
+      "status": "OK",
+      "target": "support-agent/backend/db/init_db.py"
+    },
+    {
+      "id": "FR5.1",
+      "status": "OK",
+      "target": "support-agent/backend/app/config.py"
+    },
+    {
+      "id": "FR5.2",
+      "status": "OK",
+      "target": "support-agent/backend/app/api/health.py"
+    },
+    {
+      "id": "FR11.6",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_health_ready.py"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "support-agent/scripts/verify.sh"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "support-agent/scripts/verify.sh"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "support-agent/docker-compose.yml"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_health_ready.py"
+    },
+    {
+      "id": "NFR9.2",
+      "status": "OK",
+      "target": "support-agent/docker-compose.yml"
+    },
+    {
+      "id": "NFR9.3",
+      "status": "OK",
+      "target": "support-agent/scripts/verify.sh"
+    },
+    {
+      "id": "NFR9.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "support-agent/backend/app/api/health.py"
+    },
+    {
+      "id": "NFR8.5",
+      "status": "OK",
+      "target": "support-agent/docker-compose.yml"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_health_ready.py"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_mcp_startup.py"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "id": "NFR8.8",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "id": "NFR8.9",
+      "status": "OK",
+      "target": "support-agent/docker-compose.yml"
+    },
+    {
+      "id": "NFR8.10",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "NFR8.11",
+      "status": "OK",
+      "target": "support-agent/scripts/verify.sh"
+    },
+    {
+      "id": "NFR8.12",
+      "status": "OK",
+      "target": "support-agent/scripts/verify.sh"
+    },
+    {
+      "id": "NFR8.13",
+      "status": "OK",
+      "target": "support-agent/backend/mcp_server/embedder.py"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "support-agent/backend/app/config.py"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "support-agent/backend/app/services/mcp_manager.py"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "support-agent/backend/app/config.py"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "support-agent/backend/app/services/mcp_manager.py"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "support-agent/backend/app/api/health.py"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "support-agent/backend/app/api/health.py"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "support-agent/docker-compose.yml"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "support-agent/backend/db/init_db.py"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "support-agent/backend/db/init_db.py"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "support-agent/docker-compose.yml"
+    },
+    {
+      "id": "BR3.4",
+      "status": "OK",
+      "target": "support-agent/backend/mcp_server/embedder.py"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "BR4.3",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "BR4.4",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "BR4.5",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    }
+  ]
+}

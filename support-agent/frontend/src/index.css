@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@layer base {
+  /* Inter with its fallback stack, from fontFamily.sans in tailwind.config.ts. */
+  body {
+    @apply bg-surface-page font-sans text-ink antialiased;
+  }
 }

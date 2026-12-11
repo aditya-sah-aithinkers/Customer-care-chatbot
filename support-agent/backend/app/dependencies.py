@@ -1,4 +1,5 @@
 """Shared application dependencies and singletons."""
+
 import asyncio
 
 import psycopg

@@ -10,6 +10,7 @@ Every tool follows the same pattern:
 run_tool takes care of the transaction, the audit log row (for every outcome),
 and turning errors into structured results the AI agent can act on.
 """
+
 import json
 import logging
 import re
@@ -54,8 +55,8 @@ def iso(value):
 def parse_amount(value):
     try:
         amount = Decimal(str(value))
-    except (InvalidOperation, ValueError):
-        raise ToolError("INVALID_INPUT", "Amount must be a number.")
+    except (InvalidOperation, ValueError) as err:
+        raise ToolError("INVALID_INPUT", "Amount must be a number.") from err
     if not amount.is_finite() or amount <= 0 or amount > Decimal("100000"):
         raise ToolError("INVALID_INPUT", "Amount must be greater than 0.")
     if amount != amount.quantize(Decimal("0.01")):

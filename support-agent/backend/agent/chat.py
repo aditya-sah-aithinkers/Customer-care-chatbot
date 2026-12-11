@@ -3,16 +3,17 @@ Talk to the support agent in your terminal. Each message goes through triage, th
 agent and the checker, and you see each step live with how long it took.
 
     python agent/chat.py --email ravi@example.com
-    python agent/chat.py --email mina@example.com --quiet           # hide the behind-the-scenes lines
-    python agent/chat.py --email mina@example.com --checker full    # model review on every reply (slower)
-    python agent/chat.py --email mina@example.com --triage model    # always classify with the model
-    python agent/chat.py --email mina@example.com --triage off --checker off   # the old single agent
+    python agent/chat.py --email mina@example.com --quiet         # hide behind-the-scenes lines
+    python agent/chat.py --email mina@example.com --checker full  # model review on every reply
+    python agent/chat.py --email mina@example.com --triage model  # always classify with the model
+    python agent/chat.py --email mina@example.com --triage off --checker off  # old single agent
 
 You are "signed in" as the email you pass. The agent can only touch that customer's orders.
 Try (as ravi):  "Where is my order E1001?"   "I want to return order E1001, it is too small"
                 "What is your return policy for gift cards?"
 Type 'exit' to quit. Run  python db/seed.py && python db/apply_migrations.py  to reset the data.
 """
+
 import argparse
 import asyncio
 import json
@@ -31,8 +32,15 @@ AGENT_NAMES = {"triage": "Triage", "policy": "Policy agent", "checker": "Checker
 
 
 def describe(step):
-    args = {k: v for k, v in step["arguments"].items() if k not in ("customer_email", "idempotency_key")} \
-        if isinstance(step["arguments"], dict) else step["arguments"]
+    args = (
+        {
+            k: v
+            for k, v in step["arguments"].items()
+            if k not in ("customer_email", "idempotency_key")
+        }
+        if isinstance(step["arguments"], dict)
+        else step["arguments"]
+    )
     result = step["result"]
     outcome = "ok" if result.get("success") else result.get("code", "failed")
     extra = f" ({result['status']})" if result.get("status") else ""
@@ -60,12 +68,18 @@ class LivePrinter:
         elif kind == "thinking":
             self.line(f"  model step {event['step']}")
         elif kind == "tool_end":
-            step = {"tool": event["tool"], "arguments": event["arguments"], "result": event["result"]}
+            step = {
+                "tool": event["tool"],
+                "arguments": event["arguments"],
+                "result": event["result"],
+            }
             self.line(f"  {describe(step)}  [{event.get('elapsed_ms', 0)} ms]")
         elif kind == "check":
             state = "approved" if event["approved"] else "REJECTED"
             review = "code + model review" if event["stage"] == "model" else "code checks"
-            note = "" if event.get("usable", True) else " (model review unusable, code checks stand)"
+            note = (
+                "" if event.get("usable", True) else " (model review unusable, code checks stand)"
+            )
             self.line(f"  {state} by {review}{note}")
             for problem in event["problems"]:
                 self.line(f"    - {problem}")
@@ -77,12 +91,22 @@ class LivePrinter:
 
 async def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--email", required=True, help="the signed-in customer, e.g. ravi@example.com")
+    parser.add_argument(
+        "--email", required=True, help="the signed-in customer, e.g. ravi@example.com"
+    )
     parser.add_argument("--quiet", action="store_true", help="do not show the steps")
-    parser.add_argument("--checker", choices=CHECKER_MODES, default="auto",
-                        help="auto = code checks, plus a model review for policy answers (default)")
-    parser.add_argument("--triage", choices=TRIAGE_MODES, default="auto",
-                        help="auto = keyword rules first, the model only when unsure (default)")
+    parser.add_argument(
+        "--checker",
+        choices=CHECKER_MODES,
+        default="auto",
+        help="auto = code checks, plus a model review for policy answers (default)",
+    )
+    parser.add_argument(
+        "--triage",
+        choices=TRIAGE_MODES,
+        default="auto",
+        help="auto = keyword rules first, the model only when unsure (default)",
+    )
     parser.add_argument("--no-triage", action="store_true", help="same as --triage off")
     args = parser.parse_args()
 
@@ -96,10 +120,17 @@ async def main():
         down = [name for name, state in tools.status.items() if state != "up"]
         if down:
             print(f"Warning: these servers did not start: {', '.join(down)} {tools.errors}")
-        agent = SupportOrchestrator(tools, llm, args.email, checker=args.checker,
-                                    triage="off" if args.no_triage else args.triage)
-        print(f"Signed in as {args.email} | model {llm.config.provider}/{llm.config.model} "
-              f"| {len(tools.tools)} tools | type 'exit' to quit")
+        agent = SupportOrchestrator(
+            tools,
+            llm,
+            args.email,
+            checker=args.checker,
+            triage="off" if args.no_triage else args.triage,
+        )
+        print(
+            f"Signed in as {args.email} | model {llm.config.provider}/{llm.config.model} "
+            f"| {len(tools.tools)} tools | type 'exit' to quit"
+        )
         while True:
             try:
                 text = (await asyncio.to_thread(input, "\nYou: ")).strip()

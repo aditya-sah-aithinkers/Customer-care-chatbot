@@ -1,0 +1,151 @@
+{
+  "stage": "code-generation",
+  "unit": "u7-handoff-docs",
+  "upstream_ids": [
+    "FR2.1",
+    "FR8.3",
+    "FR9.1",
+    "FR9.2",
+    "FR9.3",
+    "FR9.4",
+    "FR10.1",
+    "FR10.2",
+    "FR10.3",
+    "FR10.4",
+    "NFR1.10",
+    "NFR5.30",
+    "NFR5.31",
+    "NFR5.32",
+    "NFR7.10",
+    "NFR7.11",
+    "NFR7.12"
+  ],
+  "coverage": [
+    {
+      "id": "FR2.1",
+      "status": "OK",
+      "target": "README.md",
+      "proof": [
+        "support-agent/scripts/checks/docs_paths.py",
+        "support-agent/backend/tests/test_docs.py::test_docs_contain_no_secrets"
+      ]
+    },
+    {
+      "id": "FR8.3",
+      "status": "OK",
+      "target": "support-agent/docs/production-readiness.md",
+      "proof": [
+        "Known limits item 1 (demo customer picker)"
+      ]
+    },
+    {
+      "id": "FR9.1",
+      "status": "OK",
+      "target": "support-agent/docs/setup.md",
+      "proof": [
+        "support-agent/backend/tests/test_docs.py::test_every_route_is_in_the_contract_with_its_access",
+        "support-agent/backend/tests/test_docs.py::test_stale_guides_are_gone",
+        "support-agent/backend/tests/test_docs.py::test_operations_guide_covers_operator_mode"
+      ]
+    },
+    {
+      "id": "FR9.2",
+      "status": "OK",
+      "target": "support-agent/docs/cloud-deployment-plan.md",
+      "proof": [
+        "support-agent/backend/tests/test_docs.py::test_cloud_plan_has_secrets_rollback_and_approval"
+      ]
+    },
+    {
+      "id": "FR9.3",
+      "status": "OK",
+      "target": "support-agent/docs/production-readiness.md",
+      "proof": [
+        "Items table with status and proof; Known limits section"
+      ]
+    },
+    {
+      "id": "FR9.4",
+      "status": "OK",
+      "target": "support-agent/scripts/checks/docs_paths.py",
+      "proof": [
+        "support-agent/scripts/checks/docs_paths.py exit 0",
+        "support-agent/backend/tests/test_check_docs_paths.py::test_current_tree_passes"
+      ]
+    },
+    {
+      "id": "FR10.1",
+      "status": "OK",
+      "target": "support-agent/docs/vision.md",
+      "proof": [
+        "Verification step: reviewed at the Code Generation gate"
+      ]
+    },
+    {
+      "id": "FR10.2",
+      "status": "OK",
+      "target": "support-agent/docs/research/project-structure-and-competitors.md",
+      "proof": [
+        "Verification step: reviewed at the gate; written from general knowledge, as stated in the note"
+      ]
+    },
+    {
+      "id": "FR10.3",
+      "status": "OK",
+      "target": "support-agent/docs/how-we-build.md",
+      "proof": [
+        "Verification step: reviewed at the gate"
+      ]
+    },
+    {
+      "id": "FR10.4",
+      "status": "OK",
+      "target": "support-agent/docs/mentor-issues-checklist.md",
+      "proof": [
+        "support-agent/backend/tests/test_docs.py::test_mentor_checklist_is_complete_and_its_proofs_exist"
+      ]
+    },
+    {
+      "id": "NFR1.10",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: each check has a happy path and 2 tmp_path failure cases"
+    },
+    {
+      "id": "NFR5.30",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: test_docs_contain_no_secrets"
+    },
+    {
+      "id": "NFR5.31",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: test_operations_guide_covers_operator_mode"
+    },
+    {
+      "id": "NFR5.32",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: test_cloud_plan_has_secrets_rollback_and_approval"
+    },
+    {
+      "id": "NFR7.10",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: Markdown, Mermaid with text fallback in architecture.md"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: backend/tests/test_docs.py plus the docs-path check"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_docs.py",
+      "note": "OK: ECS Fargate chosen, 4 alternatives rejected"
+    }
+  ]
+}

@@ -9,11 +9,13 @@ either list, or in both, comes out on top.
 "confident" says whether the best passage is similar enough to trust. When it is False
 the agent must NOT answer from memory: it should say it is not sure or escalate.
 """
+
 import os
 import re
 
-from db import pool
 from embedder import STOPWORDS, get_embedder, to_pgvector
+
+from db import pool
 
 CANDIDATES = 10
 RRF_K = 60
@@ -42,17 +44,20 @@ def _run(cur, query, top_k):
     cur.execute(
         """SELECT chunk_id, source, heading, content, 1 - (embedding <=> %s::vector) AS similarity
            FROM kb_chunks ORDER BY embedding <=> %s::vector LIMIT %s""",
-        (vec, vec, CANDIDATES))
+        (vec, vec, CANDIDATES),
+    )
     by_meaning = cur.fetchall()
 
     by_keywords = []
     tsq = _keyword_query(query)
     if tsq:
         cur.execute(
-            """SELECT chunk_id, source, heading, content, 1 - (embedding <=> %s::vector) AS similarity
+            """SELECT chunk_id, source, heading, content,
+                      1 - (embedding <=> %s::vector) AS similarity
                FROM kb_chunks, to_tsquery('english', %s) AS q
                WHERE tsv @@ q ORDER BY ts_rank(tsv, q) DESC LIMIT %s""",
-            (vec, tsq, CANDIDATES))
+            (vec, tsq, CANDIDATES),
+        )
         by_keywords = cur.fetchall()
 
     fused = {}
@@ -63,21 +68,28 @@ def _run(cur, query, top_k):
             entry["matched_by"].append(label)
 
     ranked = sorted(fused.values(), key=lambda e: e["score"], reverse=True)[:top_k]
-    results = [{
-        "rank": i,
-        "source": e["row"]["source"],
-        "heading": e["row"]["heading"],
-        "text": e["row"]["content"],
-        "similarity": round(float(e["row"]["similarity"]), 3),
-        "matched_by": e["matched_by"],
-    } for i, e in enumerate(ranked, start=1)]
+    results = [
+        {
+            "rank": i,
+            "source": e["row"]["source"],
+            "heading": e["row"]["heading"],
+            "text": e["row"]["content"],
+            "similarity": round(float(e["row"]["similarity"]), 3),
+            "matched_by": e["matched_by"],
+        }
+        for i, e in enumerate(ranked, start=1)
+    ]
 
     if not results:
         return {"status": "empty", "confident": False, "best_similarity": None, "results": []}
     best = max(r["similarity"] for r in results)
     confident = best >= min_similarity(embedder.name)
-    return {"status": "confident" if confident else "low_confidence", "confident": confident,
-            "best_similarity": best, "results": results}
+    return {
+        "status": "confident" if confident else "low_confidence",
+        "confident": confident,
+        "best_similarity": best,
+        "results": results,
+    }
 
 
 def search(query, top_k=4, cur=None):

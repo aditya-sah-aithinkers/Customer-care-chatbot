@@ -1,0 +1,38 @@
+{
+  "stage": "functional-design",
+  "unit": "u3-knowledge-base",
+  "upstream_ids": [
+    "FR3.2",
+    "FR4.1",
+    "FR4.2",
+    "FR4.3",
+    "FR5.3"
+  ],
+  "coverage": [
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "BR3.1"
+    },
+    {
+      "id": "FR4.1",
+      "status": "OK",
+      "target": "BR1.1, BR2.1"
+    },
+    {
+      "id": "FR4.2",
+      "status": "OK",
+      "target": "BR1.2, BR1.3, BR1.4, BR1.5, BR1.9, BR1.10, BR1.11, BR1.12"
+    },
+    {
+      "id": "FR4.3",
+      "status": "OK",
+      "target": "BR1.6, BR1.7, BR1.8"
+    },
+    {
+      "id": "FR5.3",
+      "status": "OK",
+      "target": "BR2.1, BR2.2, BR2.3"
+    }
+  ]
+}

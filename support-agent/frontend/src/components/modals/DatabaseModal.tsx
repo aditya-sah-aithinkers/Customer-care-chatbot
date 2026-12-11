@@ -16,16 +16,27 @@ export function DatabaseModal({ open, onClose }: DatabaseModalProps) {
   const [scope, setScope] = useState<"demo" | "all">("demo");
   const [changedOnly, setChangedOnly] = useState(false);
 
+  const [error, setError] = useState<string | null>(null);
+
   const refresh = useCallback(async () => {
-    const [sum, rows] = await Promise.all([
-      api.getDbSummary(),
-      api.getDbTable(table, { q: query, scope, changed: changedOnly }),
-    ]);
-    setSummary(sum);
-    setData(rows);
+    try {
+      const [sum, rows] = await Promise.all([
+        api.getDbSummary(),
+        api.getDbTable(table, { q: query, scope, changed: changedOnly }),
+      ]);
+      setSummary(sum);
+      setData(rows);
+      setError(null);
+    } catch (err) {
+      // A 401/404 also ends operator mode (handled in api/client.ts); show the reason here.
+      setError(err instanceof Error ? err.message : "Could not load the database.");
+    }
   }, [changedOnly, query, scope, table]);
 
   useEffect(() => {
+    // Fetch on open: refresh() sets state only after its requests resolve, never synchronously
+    // in this effect body; the rule cannot see past the await.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (open) void refresh();
   }, [open, refresh]);
 
@@ -38,8 +49,15 @@ export function DatabaseModal({ open, onClose }: DatabaseModalProps) {
           <div>
             <h2 className="text-sm font-semibold text-stone-900">Database viewer</h2>
             <p className="text-xs text-stone-500">
-              {summary?.reset_at ? `Last reset: ${summary.reset_at}` : "Read-only whitelisted views"}
+              {summary?.reset_at
+                ? `Last reset: ${summary.reset_at}`
+                : "Read-only whitelisted views"}
             </p>
+            {error && (
+              <p role="alert" className="text-xs text-danger">
+                {error}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -49,7 +67,12 @@ export function DatabaseModal({ open, onClose }: DatabaseModalProps) {
             >
               <RefreshCw className="h-3.5 w-3.5" /> Refresh
             </button>
-            <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-stone-500">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="p-1 text-stone-500"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -62,7 +85,9 @@ export function DatabaseModal({ open, onClose }: DatabaseModalProps) {
               type="button"
               onClick={() => setTable(t.name)}
               className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
-                table === t.name ? "bg-brand text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                table === t.name
+                  ? "bg-brand text-white"
+                  : "bg-stone-100 text-stone-700 hover:bg-stone-200"
               }`}
             >
               {t.label} ({t.total})
@@ -108,9 +133,15 @@ export function DatabaseModal({ open, onClose }: DatabaseModalProps) {
             </thead>
             <tbody>
               {data?.rows.map((row, idx) => (
-                <tr key={idx} className={`border-b border-stone-100 ${row._changed ? "bg-amber-50/70" : ""}`}>
+                <tr
+                  key={idx}
+                  className={`border-b border-stone-100 ${row._changed ? "bg-amber-50/70" : ""}`}
+                >
                   {data.columns.map((col) => (
-                    <td key={col} className="max-w-[220px] truncate px-2 py-2 font-mono text-[11px] text-stone-700">
+                    <td
+                      key={col}
+                      className="max-w-[220px] truncate px-2 py-2 font-mono text-[11px] text-stone-700"
+                    >
                       {String(row[col] ?? "")}
                     </td>
                   ))}

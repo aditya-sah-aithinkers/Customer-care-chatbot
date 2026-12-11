@@ -9,6 +9,7 @@ Two providers, chosen with the EMBEDDING_PROVIDER environment variable:
 
 Texts that mean the same should end up with vectors that point the same way.
 """
+
 import hashlib
 import math
 import os
@@ -18,11 +19,70 @@ DIM = 384
 DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 
 STOPWORDS = {
-    "a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "is", "are", "was", "were",
-    "be", "been", "it", "its", "this", "that", "these", "those", "i", "me", "my", "we", "our",
-    "you", "your", "do", "does", "did", "can", "could", "will", "would", "should", "how", "what",
-    "when", "where", "why", "who", "which", "with", "as", "at", "by", "from", "if", "so", "but",
-    "not", "no", "have", "has", "had", "get", "got", "there", "about", "any", "than", "then",
+    "a",
+    "an",
+    "the",
+    "and",
+    "or",
+    "of",
+    "to",
+    "in",
+    "on",
+    "for",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "it",
+    "its",
+    "this",
+    "that",
+    "these",
+    "those",
+    "i",
+    "me",
+    "my",
+    "we",
+    "our",
+    "you",
+    "your",
+    "do",
+    "does",
+    "did",
+    "can",
+    "could",
+    "will",
+    "would",
+    "should",
+    "how",
+    "what",
+    "when",
+    "where",
+    "why",
+    "who",
+    "which",
+    "with",
+    "as",
+    "at",
+    "by",
+    "from",
+    "if",
+    "so",
+    "but",
+    "not",
+    "no",
+    "have",
+    "has",
+    "had",
+    "get",
+    "got",
+    "there",
+    "about",
+    "any",
+    "than",
+    "then",
 }
 
 
@@ -46,7 +106,9 @@ class HashEmbedder:
     def _vector(self, text):
         vec = [0.0] * DIM
         words = tokenize(text)
-        grams = [(w, 1.0) for w in words] + [(f"{a}_{b}", 0.5) for a, b in zip(words, words[1:])]
+        grams = [(w, 1.0) for w in words] + [
+            (f"{a}_{b}", 0.5) for a, b in zip(words, words[1:], strict=False)
+        ]
         for gram, weight in grams:
             h = int(hashlib.md5(gram.encode()).hexdigest(), 16)
             vec[h % DIM] += weight if (h >> 100) & 1 else -weight
@@ -65,7 +127,11 @@ class FastEmbedder:
         from fastembed import TextEmbedding  # imported here so 'hash' mode needs no download
 
         self.name = f"fastembed:{model_name}"
-        self._model = TextEmbedding(model_name=model_name)
+        # FASTEMBED_CACHE_PATH points at a shared volume in Docker, so the model is
+        # downloaded once and reused by the init step and the knowledge server.
+        cache_dir = os.getenv("FASTEMBED_CACHE_PATH")
+        options = {"cache_dir": cache_dir} if cache_dir else {}
+        self._model = TextEmbedding(model_name=model_name, **options)
 
     def embed_documents(self, texts):
         return [[float(x) for x in vec] for vec in self._model.embed(list(texts))]

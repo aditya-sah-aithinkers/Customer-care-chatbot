@@ -5,6 +5,7 @@ that cuts a sentence in half, or mixes two topics, retrieves badly.
 Each chunk remembers where it came from as a heading path, for example
 "Returns and refunds > Return window", which is also what we show as the citation.
 """
+
 import re
 
 MAX_CHARS = 1100  # long sections are split at paragraph boundaries
@@ -27,7 +28,7 @@ def _pack(paragraphs, max_chars):
 def chunk_markdown(text, max_chars=MAX_CHARS):
     """Return a list of {'heading': str, 'content': str} in document order."""
     chunks = []
-    headings = {}          # level -> heading text
+    headings = {}  # level -> heading text
     paragraphs, para_lines = [], []
 
     def end_paragraph():

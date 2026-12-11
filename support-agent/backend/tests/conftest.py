@@ -7,10 +7,10 @@ from decimal import Decimal
 from pathlib import Path
 
 import psycopg
+import pytest
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
-import pytest
-
+from session_helpers import session_ids  # noqa: F401  (fixture shared by the u4 session tests)
 
 ROOT = Path(__file__).resolve().parents[1]
 MCP_SERVER_DIR = ROOT / "mcp_server"
@@ -51,9 +51,7 @@ def _create_database_if_missing(config, database_name):
             "SELECT 1 FROM pg_database WHERE datname = %s", (database_name,)
         ).fetchone()
         if not exists:
-            conn.execute(
-                sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database_name))
-            )
+            conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database_name)))
 
 
 @pytest.fixture(scope="session")
@@ -92,6 +90,15 @@ def db(test_pool):
 
 
 @pytest.fixture
+def restore_kb(seeded_database):
+    """For tests that change kb_chunks: re-sync the real knowledge/ folder afterwards (u3)."""
+    ingest = importlib.import_module("ingest")
+    yield
+    report = ingest.run(ROOT / "knowledge", sync=True)
+    assert not report["refused"] and not report["skipped"], report
+
+
+@pytest.fixture
 def write_scope(test_pool):
     prefix = f"test-{uuid.uuid4().hex}-"
     order_ids = []
@@ -108,13 +115,10 @@ def write_scope(test_pool):
     with test_pool.connection() as conn:
         with conn.transaction():
             cur = conn.cursor()
-            cur.execute("DELETE FROM gateway_ledger WHERE idempotency_key LIKE %s",
-                        (prefix + "%",))
-            cur.execute("DELETE FROM store_credits WHERE idempotency_key LIKE %s",
-                        (prefix + "%",))
+            cur.execute("DELETE FROM gateway_ledger WHERE idempotency_key LIKE %s", (prefix + "%",))
+            cur.execute("DELETE FROM store_credits WHERE idempotency_key LIKE %s", (prefix + "%",))
             cur.execute("DELETE FROM refunds WHERE idempotency_key LIKE %s", (prefix + "%",))
-            cur.execute("DELETE FROM refunds WHERE idempotency_key = %s",
-                        ("cancel-E1005",))
+            cur.execute("DELETE FROM refunds WHERE idempotency_key = %s", ("cancel-E1005",))
             cur.execute("UPDATE orders SET status='processing' WHERE order_id='E1005'")
             cur.execute("DELETE FROM escalations WHERE summary LIKE %s", (prefix + "%",))
             for order_id in order_ids:
@@ -163,6 +167,32 @@ def order_factory(test_pool, write_scope):
         return order_id, "ravi@example.com"
 
     return create
+
+
+# An obvious fixed test value (40 characters), never a real secret (u5, NFR5.1).
+OPERATOR_TEST_TOKEN = "test-operator-token-0123456789abcdefghij"
+
+
+def _use_operator_settings(monkeypatch, mode, token):
+    """Patch the settings the operator guard, middleware and status route read (u5)."""
+    from app import config
+    from app.operator import OperatorSettings
+
+    monkeypatch.setattr(config, "OPERATOR", OperatorSettings(mode=mode, token=token))
+
+
+@pytest.fixture
+def operator_on(monkeypatch):
+    """Operator mode on with the test token; returns the Authorization header to send."""
+    _use_operator_settings(monkeypatch, "on", OPERATOR_TEST_TOKEN)
+    return {"Authorization": f"Bearer {OPERATOR_TEST_TOKEN}"}
+
+
+@pytest.fixture
+def operator_off(monkeypatch):
+    """Operator mode off (the default); returns no header."""
+    _use_operator_settings(monkeypatch, "off", None)
+    return {}
 
 
 @pytest.fixture

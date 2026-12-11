@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-walking-skeleton",
+  "version": 1,
+  "writes": [
+    { "path": "support-agent/README.md" },
+    { "path": "support-agent/backend/app/api/health.py" },
+    { "path": "support-agent/backend/app/config.py" },
+    { "path": "support-agent/backend/app/main.py" },
+    { "path": "support-agent/backend/app/schemas.py" },
+    { "path": "support-agent/backend/app/services/mcp_manager.py" },
+    { "path": "support-agent/backend/mcp_server/embedder.py" },
+    { "path": "support-agent/backend/db/init_db.py" },
+    { "path": "support-agent/backend/tests/test_api_structure.py" },
+    { "path": "support-agent/backend/tests/test_config_paths.py" },
+    { "path": "support-agent/backend/tests/test_embedder_cache.py" },
+    { "path": "support-agent/backend/tests/test_health_ready.py" },
+    { "path": "support-agent/backend/tests/test_init_db.py" },
+    { "path": "support-agent/backend/tests/test_mcp_startup.py" },
+    { "path": "support-agent/backend/tests/test_skeleton_check.py" },
+    { "path": "support-agent/docker-compose.yml" },
+    { "path": "support-agent/infra/backend.Dockerfile" },
+    { "path": "support-agent/docs/api-contract.md" },
+    { "path": "support-agent/docs/deployment.md" },
+    { "path": "support-agent/docs/ai-dlc/work-plan.md" },
+    { "path": "support-agent/frontend/package.json" },
+    { "path": "support-agent/frontend/package-lock.json" },
+    { "path": "support-agent/frontend/src/vite-env.d.ts" },
+    { "path": "support-agent/scripts/skeleton_check.py" },
+    { "path": "support-agent/scripts/verify.sh" }
+  ]
+}

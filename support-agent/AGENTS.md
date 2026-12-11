@@ -27,7 +27,7 @@ plan and acceptance criteria before implementation.
 - Record relevant decisions and evidence; do not claim a test, live-model check,
   or human approval happened unless it did.
 - Keep project-development instructions in this file and `docs/ai-dlc/`. Do not
-  add them to the customer-facing prompts in `agent/prompts.py`.
+  add them to the customer-facing prompts in `backend/agent/prompts.py`.
 
 ## Frontend and UI work
 
@@ -37,7 +37,7 @@ plan and acceptance criteria before implementation.
   workflows, accessibility, and responsive behavior rather than forcing landing-page
   patterns onto it.
 - The installed skill's security scan reported critical risk. Its specific flagged
-  files (`library/sites.json` and `scripts/lib/probe.mjs`) are absent from the installed
+  files (the skill's library/sites.json and scripts/lib/probe.mjs) are absent from the installed
   v2.5.1 copy, but do not run its scripts, fetch external assets, or add third-party
   CDN dependencies without human review.
 - Copilot can discover the skill for relevant tasks, but its Claude Stop hook does not

@@ -1,6 +1,8 @@
 """Customer chat, SSE streaming, demo customers, and LLM status endpoints."""
+
 import asyncio
 import json
+import logging
 import time
 
 from fastapi import APIRouter, HTTPException
@@ -18,9 +20,17 @@ from app.dependencies import (
     reset_lock,
     session_store,
 )
-from app.schemas import ChatMessage, ChatStart
+from app.schemas import (
+    HISTORY_UNAVAILABLE_MESSAGE,
+    ChatMessage,
+    ChatStart,
+    SessionNotFoundDetail,
+)
+from app.services.chat_turns import load_turns
+from app.services.session_store import HistoryUnavailable, SessionNotFound
 
 router = APIRouter(prefix="/api", tags=["chat"])
+log = logging.getLogger(__name__)
 
 
 @router.get("/llm")
@@ -80,12 +90,18 @@ def _sse(event: dict) -> str:
 async def chat_stream(request: ChatMessage):
     if reset_lock.locked():
         raise HTTPException(503, RESETTING)
-    chat = session_store.get(request.session_id)
-    if chat is None:
-        raise HTTPException(404, "Chat session expired. Start a new conversation.")
     text = request.message.strip()[:2000]
     if not text:
         raise HTTPException(400, "Empty message")
+    try:  # a session left memory in a restart is restored from its stored turns (FR6.3)
+        chat = await session_store.get_or_rebuild(
+            request.session_id,
+            lambda sid: asyncio.to_thread(load_turns, db_connect, sid),
+        )
+    except SessionNotFound:
+        raise HTTPException(404, SessionNotFoundDetail().model_dump()) from None
+    except HistoryUnavailable:
+        raise HTTPException(503, HISTORY_UNAVAILABLE_MESSAGE) from None
 
     queue: asyncio.Queue = asyncio.Queue()
 
@@ -109,6 +125,8 @@ async def chat_stream(request: ChatMessage):
                         checker=AGENT_CHECKER,
                         triage=AGENT_TRIAGE,
                         session_id=request.session_id,
+                        summary=chat["summary"] or "",
+                        past_messages=chat["past_messages"],
                     )
                 started = time.perf_counter()
                 turn = await chat["agent"].handle(text, on_event=queue.put)
@@ -133,6 +151,12 @@ async def chat_stream(request: ChatMessage):
                     }
                 )
         except Exception as exc:
+            log.warning(
+                "component=chat event=turn_failed session=%s error=%s: %s",
+                request.session_id[:8],
+                type(exc).__name__,
+                exc,
+            )
             await queue.put({"type": "error", "message": f"Agent failed: {exc}"})
         finally:
             await queue.put(None)
@@ -144,7 +168,7 @@ async def chat_stream(request: ChatMessage):
         while True:
             try:
                 event = await asyncio.wait_for(queue.get(), timeout=15)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 yield ": keep-alive\n\n"
                 continue
             if event is None:

@@ -1,0 +1,210 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-chat-ui",
+  "upstream_ids": [
+    "FR1.4",
+    "FR5.4",
+    "FR6.3",
+    "FR7.1",
+    "FR7.2",
+    "FR7.3",
+    "FR7.4",
+    "FR7.5",
+    "BR1.1",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR3.1",
+    "BR4.1",
+    "BR5.1",
+    "BR6.1",
+    "BR7.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR3.6",
+    "NFR3.7",
+    "NFR3.8",
+    "NFR3.10",
+    "NFR3.11",
+    "NFR3.20",
+    "NFR3.21",
+    "NFR3.22",
+    "NFR3.23",
+    "NFR3.24",
+    "NFR1.1"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.4",
+      "status": "OK",
+      "target": "support-agent/frontend/src/pages/SupportChatPage.test.tsx"
+    },
+    {
+      "id": "FR5.4",
+      "status": "OK",
+      "target": "support-agent/frontend/src/components/inspector/KnowledgeTab.test.tsx"
+    },
+    {
+      "id": "FR6.3",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useChatStream.test.ts"
+    },
+    {
+      "id": "FR7.1",
+      "status": "OK",
+      "target": "support-agent/docs/design/2026-12-07-chat-ui-critique.md"
+    },
+    {
+      "id": "FR7.2",
+      "status": "OK",
+      "target": "support-agent/docs/design/2026-12-07-support-chat-research.md"
+    },
+    {
+      "id": "FR7.3",
+      "status": "OK",
+      "target": "support-agent/frontend/src/pages/SupportChatPage.test.tsx"
+    },
+    {
+      "id": "FR7.4",
+      "status": "OK",
+      "target": "support-agent/frontend/src/theme/colors.test.ts",
+      "note": "Verified at Build and Test 2026-12-07: config test passes and dist/assets holds only inter-latin 400/500/600 files; jsdom cannot render fonts (checked in the build, not a real browser)"
+    },
+    {
+      "id": "FR7.5",
+      "status": "OK",
+      "target": "support-agent/frontend/src/a11y.test.tsx"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "support-agent/docs/design/2026-12-07-chat-ui-critique.md"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/pages/SupportChatPage.test.tsx"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useOperatorAccess.test.tsx"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "support-agent/frontend/src/api/client.test.ts"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useChatStream.test.ts"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/theme/colors.test.ts",
+      "note": "Verified at Build and Test 2026-12-07: config test passes and dist/assets holds only inter-latin 400/500/600 files; jsdom cannot render fonts (checked in the build, not a real browser)"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/a11y.test.tsx"
+    },
+    {
+      "id": "BR6.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/components/inspector/KnowledgeTab.test.tsx"
+    },
+    {
+      "id": "BR7.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/pages/SupportChatPage.test.tsx"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useOperatorAccess.test.tsx"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "support-agent/frontend/src/api/client.test.ts"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "support-agent/frontend/src/pages/SupportChatPage.test.tsx"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useOperatorAccess.test.tsx"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "support-agent/frontend/src/components/layout/OperatorSignIn.test.tsx"
+    },
+    {
+      "id": "NFR3.6",
+      "status": "OK",
+      "target": "support-agent/frontend/src/theme/colors.test.ts"
+    },
+    {
+      "id": "NFR3.7",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useOperatorAccess.test.tsx"
+    },
+    {
+      "id": "NFR3.8",
+      "status": "OK",
+      "target": "support-agent/frontend/src/a11y.test.tsx"
+    },
+    {
+      "id": "NFR3.10",
+      "status": "OK",
+      "target": "support-agent/frontend/src/main.tsx",
+      "note": "Verified at Build and Test 2026-12-07: config test passes and dist/assets holds only inter-latin 400/500/600 files; jsdom cannot render fonts (checked in the build, not a real browser)"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261204-mentor-fixes/construction/u6-chat-ui/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR3.20",
+      "status": "OK",
+      "target": "support-agent/frontend/package-lock.json"
+    },
+    {
+      "id": "NFR3.21",
+      "status": "OK",
+      "target": "support-agent/frontend/src/test/axe.ts"
+    },
+    {
+      "id": "NFR3.22",
+      "status": "OK",
+      "target": "support-agent/frontend/src/theme/colors.ts"
+    },
+    {
+      "id": "NFR3.23",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useOperatorAccess.ts"
+    },
+    {
+      "id": "NFR3.24",
+      "status": "OK",
+      "target": "support-agent/frontend/src/hooks/useChatStream.ts"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "support-agent/scripts/check.sh",
+      "note": "Build and Test 2026-12-07: check.sh --full passed; diff coverage 92% (tracked files); frontend total 84.2% lines including the new untracked files"
+    }
+  ]
+}

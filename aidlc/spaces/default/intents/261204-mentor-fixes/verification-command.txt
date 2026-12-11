@@ -1,0 +1,1 @@
+bash support-agent/scripts/verify.sh

@@ -5,6 +5,7 @@ Run it after seeding, every time you re-seed:
     python db/seed.py
     python db/apply_migrations.py
 """
+
 import os
 from pathlib import Path
 

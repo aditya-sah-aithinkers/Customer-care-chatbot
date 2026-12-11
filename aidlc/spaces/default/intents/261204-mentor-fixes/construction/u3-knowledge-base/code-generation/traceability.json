@@ -1,0 +1,255 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-knowledge-base",
+  "upstream_ids": [
+    "FR3.2",
+    "FR4.1",
+    "FR4.2",
+    "FR4.3",
+    "FR5.3",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR1.4",
+    "BR1.5",
+    "BR1.6",
+    "BR1.7",
+    "BR1.8",
+    "BR1.9",
+    "BR1.10",
+    "BR1.11",
+    "BR1.12",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR3.1",
+    "NFR1.1",
+    "NFR4.1",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.5",
+    "NFR8.1",
+    "NFR8.2",
+    "NFR8.3",
+    "NFR8.4",
+    "NFR8.5",
+    "NFR8.6",
+    "NFR8.7",
+    "NFR8.8",
+    "NFR8.9",
+    "NFR8.10",
+    "NFR8.11",
+    "NFR8.12",
+    "NFR9.1"
+  ],
+  "coverage": [
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_task_runner.py"
+    },
+    {
+      "id": "FR4.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_kb_end_to_end.py"
+    },
+    {
+      "id": "FR4.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "FR4.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "FR5.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.5",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.6",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.7",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.8",
+      "status": "OK",
+      "target": "support-agent/backend/rag/ingest.py"
+    },
+    {
+      "id": "BR1.9",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.10",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.11",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "BR1.12",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "support-agent/scripts/task.sh"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "support-agent/scripts/check.sh"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "support-agent/backend/rag/ingest.py"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "support-agent/scripts/verify.sh"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR8.5",
+      "status": "N/A",
+      "target": "stated assumption, not load-tested in this unit (scalability-requirements.md)"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_kb_end_to_end.py"
+    },
+    {
+      "id": "NFR8.8",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR8.9",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR8.10",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_init_db.py"
+    },
+    {
+      "id": "NFR8.11",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_reset.py"
+    },
+    {
+      "id": "NFR8.12",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_ingest_sync.py"
+    }
+  ],
+  "reverse": []
+}

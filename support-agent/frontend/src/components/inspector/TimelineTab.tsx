@@ -12,7 +12,10 @@ export function TimelineTab({ items }: { items: TimelineItem[] }) {
   return (
     <ol className="space-y-2.5">
       {items.map((item) => (
-        <li key={item.id} className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
+        <li
+          key={item.id}
+          className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs"
+        >
           <div className="flex items-center justify-between gap-2 font-medium text-stone-800">
             <span>{item.label}</span>
             {item.elapsedMs !== undefined && (

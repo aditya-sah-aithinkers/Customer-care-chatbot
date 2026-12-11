@@ -1,0 +1,32 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-context-and-resilience",
+  "upstream_ids": [
+    "FR5.5",
+    "FR6.1",
+    "FR6.2",
+    "FR6.3"
+  ],
+  "coverage": [
+    {
+      "id": "FR5.5",
+      "status": "OK",
+      "target": "BR4.1, BR4.2, BR4.3"
+    },
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "BR1.1, BR1.2, BR1.3"
+    },
+    {
+      "id": "FR6.2",
+      "status": "OK",
+      "target": "BR2.1, BR2.2"
+    },
+    {
+      "id": "FR6.3",
+      "status": "OK",
+      "target": "BR3.1, BR3.2, BR3.3, BR3.4, BR3.5, BR3.6, BR3.7"
+    }
+  ]
+}

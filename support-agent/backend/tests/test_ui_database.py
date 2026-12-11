@@ -2,6 +2,7 @@
 
 Runs the endpoints against the test database without starting the MCP servers (no lifespan).
 """
+
 import sys
 from pathlib import Path
 
@@ -12,20 +13,21 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
-@pytest.fixture(scope="module")
-def client(seeded_database):
+@pytest.fixture
+def client(seeded_database, operator_on):
     from app import config as app_config
     from app import main as app_main
 
     assert app_config.DATABASE_URL.endswith("_test")
-    return TestClient(app_main.app)     # no `with`: the MCP servers are not started
+    # no `with`: the MCP servers are not started; the viewer is an operator route (u5)
+    return TestClient(app_main.app, headers=operator_on)
 
 
 def test_every_table_loads(client):
     summary = client.get("/api/db").json()
     names = [t["name"] for t in summary["tables"]]
     assert names[:2] == ["orders", "refunds"] and "audit_log" in names
-    assert summary["reset_at"]                       # written by migration 004
+    assert summary["reset_at"]  # written by migration 004
     for name in names:
         data = client.get(f"/api/db/{name}", params={"scope": "all", "limit": 5}).json()
         assert data["columns"] and "changed_at" not in data["columns"], name
@@ -41,7 +43,9 @@ def test_only_listed_tables_can_be_read(client):
 
 def test_orders_show_money_and_filters_work(client):
     demo = client.get("/api/db/orders").json()
-    assert {r["customer"] for r in demo["rows"]} <= set(client.get("/api/db").json()["demo_customers"])
+    assert {r["customer"] for r in demo["rows"]} <= set(
+        client.get("/api/db").json()["demo_customers"]
+    )
     e1001 = client.get("/api/db/orders", params={"q": "E1001"}).json()["rows"]
     assert len(e1001) == 1
     row = e1001[0]
@@ -52,12 +56,16 @@ def test_orders_show_money_and_filters_work(client):
 
 def test_changes_after_the_reset_are_flagged(client, server, db, key, order_factory):
     order_id, email = order_factory(total="30.00")
-    result = server.issue_refund(order_id, email, 30.00, "viewer test", key())   # payments server
+    result = server.issue_refund(order_id, email, 30.00, "viewer test", key())  # payments server
     assert result["success"]
-    db.execute("INSERT INTO demo_meta (id, reset_at) VALUES (1, now() - interval '1 hour') "
-               "ON CONFLICT (id) DO UPDATE SET reset_at = EXCLUDED.reset_at")
+    db.execute(
+        "INSERT INTO demo_meta (id, reset_at) VALUES (1, now() - interval '1 hour') "
+        "ON CONFLICT (id) DO UPDATE SET reset_at = EXCLUDED.reset_at"
+    )
     db.commit()
-    orders = client.get("/api/db/orders", params={"scope": "all", "changed": "true", "q": order_id}).json()
+    orders = client.get(
+        "/api/db/orders", params={"scope": "all", "changed": "true", "q": order_id}
+    ).json()
     assert orders["total"] == 1 and orders["rows"][0]["_changed"]
     assert orders["rows"][0]["remaining_refundable"] == "0.00"
     refunds = client.get("/api/db/refunds", params={"scope": "all", "q": order_id}).json()["rows"]

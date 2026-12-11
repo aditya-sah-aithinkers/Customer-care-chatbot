@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useState } from "react";
+import { focusRing } from "../../theme/colors";
 import type { Customer, KnowledgePassage, TimelineItem } from "../../types/api";
 import { AccountTab } from "../inspector/AccountTab";
 import { FlowDiagram } from "../inspector/FlowDiagram";
@@ -42,9 +43,9 @@ export function InspectorDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close inspector"
-          className="rounded-md p-1 text-stone-500 hover:bg-stone-100"
+          className={`rounded-md p-1 text-ink-subtle hover:bg-stone-100 ${focusRing}`}
         >
-          <X className="h-4 w-4" />
+          <X aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
 
@@ -62,10 +63,11 @@ export function InspectorDrawer({
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`border-b-2 px-3 py-2.5 transition ${
+            aria-pressed={tab === key}
+            className={`border-b-2 px-3 py-2.5 transition ${focusRing} ${
               tab === key
                 ? "border-brand text-brand"
-                : "border-transparent text-stone-500 hover:text-stone-800"
+                : "border-transparent text-ink-subtle hover:text-ink"
             }`}
           >
             {label}

@@ -1,8 +1,11 @@
 """MCP server process lifecycle, tool execution, and optional Ollama warmup."""
+
 from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import os
 import sys
 from contextlib import AsyncExitStack
 from time import perf_counter
@@ -12,6 +15,25 @@ from mcp.client.stdio import stdio_client
 
 from app.config import BACKEND_ROOT
 
+log = logging.getLogger(__name__)
+
+
+def _describe(exc: BaseException) -> str:
+    """Short error text: the first real cause inside (nested) exception groups, no env values."""
+    while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
+        exc = exc.exceptions[0]
+    message = str(exc).strip()
+    return f"{type(exc).__name__}: {message}"[:300] if message else type(exc).__name__
+
+
+def _load_servers() -> dict:
+    path = BACKEND_ROOT / "servers.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))["servers"]
+    except FileNotFoundError:
+        log.error("component=mcp event=config_missing path=%s", path)
+        return {}
+
 
 class McpManager:
     """Starts and stops all configured MCP stdio servers inside one background task."""
@@ -20,18 +42,17 @@ class McpManager:
         self.agent_tools = agent_tools
         self.sessions: dict[str, ClientSession] = {}
         self.server_status: dict[str, str] = {}
+        self.server_errors: dict[str, str] = {}
         self.task: asyncio.Task | None = None
         self.stop: asyncio.Event | None = None
 
     async def _start_servers(self, stack: AsyncExitStack) -> None:
-        servers_config = json.loads((BACKEND_ROOT / "servers.json").read_text(encoding="utf-8"))
         self.sessions = {}
         self.server_status = {}
+        self.server_errors = {}
 
-        for name, config in servers_config["servers"].items():
+        for name, config in _load_servers().items():
             try:
-                import os
-
                 params = StdioServerParameters(
                     command=sys.executable,
                     args=config["args"],
@@ -45,7 +66,15 @@ class McpManager:
                 self.server_status[name] = "up"
             except Exception as exc:
                 self.server_status[name] = "down"
-                print(f"MCP server {name} failed to start: {exc}", file=sys.stderr)
+                self.server_errors[name] = _describe(exc)
+                log.error(
+                    "component=mcp event=start_failed server=%s error=%r",
+                    name,
+                    self.server_errors[name],
+                )
+        up = [name for name, state in self.server_status.items() if state == "up"]
+        down = [name for name, state in self.server_status.items() if state != "up"]
+        log.info("component=mcp event=started up=%s down=%s", ",".join(up), ",".join(down))
 
     async def _run(self, ready: asyncio.Event) -> None:
         try:
@@ -88,7 +117,11 @@ def parse_result(result) -> dict:
 async def call_mcp_tool(manager: McpManager, server: str, tool: str, arguments: dict) -> dict:
     session = manager.sessions.get(server)
     if not session:
-        return {"success": False, "code": "SERVER_DOWN", "message": f"{server} server is unavailable"}
+        return {
+            "success": False,
+            "code": "SERVER_DOWN",
+            "message": f"{server} server is unavailable",
+        }
     started = perf_counter()
     try:
         result = await session.call_tool(tool, arguments)

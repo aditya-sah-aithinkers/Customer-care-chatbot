@@ -1,0 +1,58 @@
+{
+  "stage": "code-generation",
+  "unit": "u7-handoff-docs",
+  "version": 1,
+  "writes": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "support-agent/docs/setup.md"
+    },
+    {
+      "path": "support-agent/docs/architecture.md"
+    },
+    {
+      "path": "support-agent/docs/troubleshooting.md"
+    },
+    {
+      "path": "support-agent/docs/operations.md"
+    },
+    {
+      "path": "support-agent/docs/cloud-deployment-plan.md"
+    },
+    {
+      "path": "support-agent/docs/production-readiness.md"
+    },
+    {
+      "path": "support-agent/docs/vision.md"
+    },
+    {
+      "path": "support-agent/docs/research/project-structure-and-competitors.md"
+    },
+    {
+      "path": "support-agent/docs/how-we-build.md"
+    },
+    {
+      "path": "support-agent/docs/mentor-issues-checklist.md"
+    },
+    {
+      "path": "support-agent/backend/tests/test_docs.py"
+    },
+    {
+      "path": "support-agent/docs/api-contract.md"
+    },
+    {
+      "path": "support-agent/docs/ai-dlc/work-plan.md"
+    },
+    {
+      "path": "support-agent/docs/design/2026-12-07-chat-ui-critique.md"
+    },
+    {
+      "path": "support-agent/docs/design/2026-12-07-support-chat-research.md"
+    },
+    {
+      "path": "support-agent/scripts/checks/docs-report-only.txt"
+    }
+  ]
+}

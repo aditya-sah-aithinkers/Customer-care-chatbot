@@ -1,0 +1,74 @@
+# CI (FR2.2, FR11.1): re-runs the same full local check after every push to main, as a
+# safety net behind the git hooks. Dependency audits report only (NFR7.4); the end-to-end
+# skeleton check runs only when the GEMINI_API_KEY repository secret is set (NFR7.5).
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: support-agent
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the coverage base (the push's "before" commit) must exist
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dev dependencies (hashed lock)
+        run: pip install --require-hashes -r backend/requirements-dev.txt
+
+      - name: Install frontend dependencies (package-lock.json)
+        working-directory: support-agent/frontend
+        run: npm ci
+
+      # check.sh --full starts pgvector/pgvector:pg16 itself (docker compose up -d --wait db)
+      # and runs the backend tests against shop_test, exactly as the hooks do locally.
+      - name: Full check
+        env:
+          COVERAGE_BASE: ${{ github.event.before }}
+        run: |
+          if [ "$COVERAGE_BASE" = "0000000000000000000000000000000000000000" ]; then
+            unset COVERAGE_BASE  # first push of the branch: check.sh falls back to HEAD~1
+          fi
+          bash scripts/check.sh --full
+
+      - name: Audit Python runtime dependencies (report only)
+        continue-on-error: true
+        run: pip-audit -r backend/requirements.txt 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Audit Python dev dependencies (report only)
+        continue-on-error: true
+        run: pip-audit -r backend/requirements-dev.txt 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Audit frontend dependencies (report only)
+        continue-on-error: true
+        working-directory: support-agent/frontend
+        run: npm audit --omit=dev 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: End-to-end skeleton check
+        if: env.GEMINI_API_KEY != ''
+        run: |
+          printf 'LLM_PROVIDER=gemini\nGEMINI_API_KEY=%s\nEMBEDDING_PROVIDER=fastembed\n' \
+            "$GEMINI_API_KEY" > .env
+          bash scripts/verify.sh
+
+      - name: End-to-end skeleton check (no key)
+        if: env.GEMINI_API_KEY == ''
+        run: echo "::notice::Skeleton check skipped - the GEMINI_API_KEY repository secret is not set."

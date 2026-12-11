@@ -1,0 +1,237 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-operator-security",
+  "upstream_ids": [
+    "FR8.1",
+    "FR8.2",
+    "NFR5.10",
+    "NFR5.11",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.5",
+    "NFR5.6",
+    "NFR5.7",
+    "NFR5.8",
+    "NFR5.9",
+    "NFR1.1",
+    "NFR5.12",
+    "NFR9.10",
+    "NFR9.11",
+    "NFR9.12",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR3.1",
+    "BR4.1",
+    "BR5.1",
+    "BR5.2",
+    "NFR5.13",
+    "NFR5.14",
+    "NFR5.15",
+    "NFR5.16",
+    "NFR5.17",
+    "NFR5.18",
+    "NFR5.19",
+    "NFR9.13",
+    "NFR9.14"
+  ],
+  "coverage": [
+    {
+      "id": "FR8.1",
+      "status": "OK",
+      "target": "support-agent/backend/app/operator.py"
+    },
+    {
+      "id": "FR8.2",
+      "status": "OK",
+      "target": "support-agent/infra/nginx.conf"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_config.py"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_config.py"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_route_inventory.py"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_nginx_config.py"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261204-mentor-fixes/construction/u5-operator-security/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "support-agent/scripts/check.sh",
+      "note": "Build and Test 2026-12-07: check.sh --full passed; diff coverage 92% (tracked files), backend total 86.0% and frontend total 84.2% lines (both include the new untracked files)"
+    },
+    {
+      "id": "NFR5.12",
+      "status": "OK",
+      "target": "support-agent/backend/app/operator.py"
+    },
+    {
+      "id": "NFR9.10",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_config.py"
+    },
+    {
+      "id": "NFR9.11",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR9.12",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_nginx_config.py"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_config.py"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_config.py"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "support-agent/backend/app/operator.py"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_route_inventory.py"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "support-agent/backend/app/api/operator.py"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_nginx_config.py"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "support-agent/docker-compose.operator.yml"
+    },
+    {
+      "id": "NFR5.13",
+      "status": "OK",
+      "target": "support-agent/backend/app/operator.py"
+    },
+    {
+      "id": "NFR5.14",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_route_inventory.py"
+    },
+    {
+      "id": "NFR5.15",
+      "status": "OK",
+      "target": "support-agent/backend/app/operator.py"
+    },
+    {
+      "id": "NFR5.16",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    },
+    {
+      "id": "NFR5.17",
+      "status": "OK",
+      "target": "support-agent/backend/app/api/operator.py"
+    },
+    {
+      "id": "NFR5.18",
+      "status": "OK",
+      "target": "support-agent/infra/nginx.local.conf"
+    },
+    {
+      "id": "NFR5.19",
+      "status": "OK",
+      "target": "support-agent/backend/app/main.py"
+    },
+    {
+      "id": "NFR9.13",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_config.py"
+    },
+    {
+      "id": "NFR9.14",
+      "status": "OK",
+      "target": "support-agent/backend/tests/test_operator_auth.py"
+    }
+  ]
+}
