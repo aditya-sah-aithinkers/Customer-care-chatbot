@@ -1,9 +1,9 @@
 {
   "servers": {
-    "orders":    { "args": ["mcp_server/orders_server.py"] },
-    "payments":  { "args": ["mcp_server/payments_server.py"] },
-    "shipping":  { "args": ["mcp_server/shipping_server.py"] },
-    "tickets":   { "args": ["mcp_server/tickets_server.py"] },
-    "knowledge": { "args": ["mcp_server/knowledge_server.py"] }
+    "orders":    { "args": ["-m", "mcp_server.orders_server"] },
+    "payments":  { "args": ["-m", "mcp_server.payments_server"] },
+    "shipping":  { "args": ["-m", "mcp_server.shipping_server"] },
+    "tickets":   { "args": ["-m", "mcp_server.tickets_server"] },
+    "knowledge": { "args": ["-m", "mcp_server.knowledge_server"] }
   }
 }

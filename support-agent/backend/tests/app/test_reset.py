@@ -20,6 +20,7 @@ from app.services.session_store import SessionStore
 ORIGINAL_RUN_COMMAND = admin.run_command  # the real runner, before any test stubs it
 FAKE_PASSWORD = "s3cret-hunter2"
 FIELDS = {"success", "seed", "migration", "knowledge", "servers", "chats_ended", "elapsed_ms"}
+SEED, MIGRATIONS = ("-m", "db.seed"), ("-m", "db.apply_migrations")
 
 
 class FakeManager:
@@ -38,9 +39,9 @@ def reset_client(monkeypatch, seeded_database, operator_on):
 
     async def fake_run_command(*args):
         calls.append(args)
-        if args[0] in failing:
-            raise RuntimeError(failing[args[0]])
-        return f"ran {args[0]}\n"
+        if args[-1] in failing:
+            raise RuntimeError(failing[args[-1]])
+        return f"ran {args[-1]}\n"
 
     manager = FakeManager()
     monkeypatch.setattr(admin, "run_command", fake_run_command)
@@ -60,10 +61,10 @@ def test_reset_runs_seed_then_migrations_and_never_ingest(reset_client, db):
     before = db.execute("SELECT count(*) AS n FROM kb_chunks").fetchone()["n"]
     response = reset_client.client.post("/api/reset")
     assert response.status_code == 200, response.text
-    assert reset_client.calls == [("db/seed.py",), ("db/apply_migrations.py",)]
+    assert reset_client.calls == [SEED, MIGRATIONS]
     body = response.json()
     assert set(body) == FIELDS and body["success"] is True
-    assert body["seed"] == "ran db/seed.py" and body["migration"] == "ran db/apply_migrations.py"
+    assert body["seed"] == "ran db.seed" and body["migration"] == "ran db.apply_migrations"
     assert body["knowledge"] == f"knowledge base unchanged: {before} chunks"
     assert db.execute("SELECT count(*) AS n FROM kb_chunks").fetchone()["n"] == before
     assert reset_client.manager.restarts == 1
@@ -84,8 +85,8 @@ def test_unreadable_chunk_count_still_succeeds(reset_client, monkeypatch):
 @pytest.mark.parametrize(
     ("script", "step", "ran"),
     [
-        ("db/seed.py", "seed", [("db/seed.py",)]),
-        ("db/apply_migrations.py", "migrations", [("db/seed.py",), ("db/apply_migrations.py",)]),
+        ("db.seed", "seed", [SEED]),
+        ("db.apply_migrations", "migrations", [SEED, MIGRATIONS]),
     ],
 )
 def test_failing_step_is_named_and_never_success(reset_client, caplog, script, step, ran):

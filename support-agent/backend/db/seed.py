@@ -2,8 +2,8 @@
 Seed the shop database.
 
 Usage (from project root, venv active, Postgres running):
-    python db/seed.py              # applies db/schema.sql (drops tables!), then seeds
-    python db/seed.py --no-schema  # keeps schema, only truncates and reseeds
+    python -m db.seed              # applies db/schema.sql (drops tables!), then seeds
+    python -m db.seed --no-schema  # keeps schema, only truncates and reseeds
 
 Random data is deterministic (fixed seed), so every run gives the same dataset.
 Edge-case orders have fixed IDs (E1001...) so tests and evals can reference them.
@@ -12,7 +12,6 @@ Edge-case orders have fixed IDs (E1001...) so tests and evals can reference them
 import argparse
 import os
 import random
-import sys
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -21,13 +20,7 @@ import psycopg
 from dotenv import load_dotenv
 from faker import Faker
 
-# seed.py runs as a script, is imported by init_db.py and is loaded from a file path by the
-# tests, so its sibling data module is found through its own folder.
-_DB_DIR = Path(__file__).resolve().parent
-if str(_DB_DIR) not in sys.path:
-    sys.path.append(str(_DB_DIR))
-
-from seed_data import (  # noqa: E402
+from db.seed_data import (
     CARRIERS,
     EDGE_CASE_SUMMARY,
     EDGE_CUSTOMERS,

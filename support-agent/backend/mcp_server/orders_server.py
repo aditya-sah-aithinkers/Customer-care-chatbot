@@ -1,10 +1,11 @@
 """Orders MCP server (4 tools): verify_customer, get_order_status,
 list_customer_orders, cancel_order."""
 
-import policy
-import refund_service as refunds
-from common import ToolError, clean_email, clean_text, iso, money, ok, run_tool
 from mcp.server.fastmcp import FastMCP
+
+from mcp_server import policy
+from mcp_server import refund_service as refunds
+from mcp_server.common import ToolError, clean_email, clean_text, iso, money, ok, run_tool
 
 mcp = FastMCP("orders")
 

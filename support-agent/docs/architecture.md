@@ -22,8 +22,8 @@ Postgres with pgvector. The backend also reads and writes chat turns in Postgres
 | HTTP layer | `backend/app/` | Routes (`backend/app/api/`), services (`backend/app/services/`), config, operator access (`backend/app/operator_auth.py`) |
 | Agents | `backend/agent/` | `triage.py`, `policy_agent.py`, `checker.py`, run by `orchestrator.py` |
 | Context | `backend/agent/context_manager.py` | Bounds history (50 messages, 4,000-char tool results, `MAX_CONTEXT_CHARS`) and folds old turns into a summary |
-| MCP servers | `backend/mcp_server/` | Tools over the shop data; started by `backend/app/services/mcp_manager.py` from `backend/servers.json` |
-| RAG | `backend/rag/`, `backend/knowledge/` | Markdown policies chunked and embedded into `kb_chunks` |
+| MCP servers | `backend/mcp_server/` | Tools over the shop data; started by `backend/app/services/mcp_manager.py` from `backend/servers.json` as modules (`python -m mcp_server.<name>`) |
+| RAG | `backend/rag/`, `backend/knowledge/` | Markdown policies chunked and embedded into `kb_chunks`; the knowledge server searches them with `backend/rag/retriever.py` |
 | Database | `backend/db/` | Schema, seed and numbered migrations |
 | Proxy | `infra/nginx.conf` | Serves the UI, forwards public API paths, answers 404 for operator paths |
 
@@ -49,7 +49,11 @@ Every turn is stored best-effort in `chat_turns` (migration `005_chat_turns.sql`
   `frontend/`; all API and SSE calls live in `frontend/src/api/` and `frontend/src/hooks/`
   (checked by `scripts/checks/architecture.py`).
 - `backend/app/main.py` is wiring only; `backend/agent/` does not import `backend/app/`.
+- The backend folders are Python packages: code imports by package name (`mcp_server.policy`,
+  `rag.retriever`), no file edits `sys.path`, and commands run from `backend/` with `python -m`.
+- Tests of the application are in `backend/tests/`; tests of the repository tooling (check
+  scripts, hooks, docs, nginx config) are in `scripts/tests/`. One `pytest` run covers both.
 - Retrieval reads `kb_chunks` only, never the Markdown files at runtime. The knowledge base
-  changes only through `backend/rag/ingest.py` (`--sync` removes deleted files).
+  changes only through `python -m rag.ingest` (`--sync` removes deleted files).
 - Payload changes update [api-contract.md](api-contract.md) and `backend/app/schemas.py` first.
 - Health: `/health/live` (process up) and `/health/ready` (database and every MCP server up).

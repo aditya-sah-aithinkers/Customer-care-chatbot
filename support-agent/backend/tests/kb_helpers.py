@@ -4,7 +4,7 @@ import threading
 import time
 from pathlib import Path
 
-from embedder import DIM, HashEmbedder
+from rag.embedder import DIM, HashEmbedder
 
 REAL_KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
 

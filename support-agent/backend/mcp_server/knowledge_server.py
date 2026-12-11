@@ -4,9 +4,10 @@ This is the RAG tool. The agent calls search_policy to read the shop's real poli
 before answering, instead of answering from whatever the language model remembers.
 """
 
-import retriever
-from common import ToolError, clean_text, ok, run_tool
 from mcp.server.fastmcp import FastMCP
+
+from mcp_server.common import ToolError, clean_text, ok, run_tool
+from rag import retriever
 
 mcp = FastMCP("knowledge")
 
@@ -27,7 +28,7 @@ def search_policy(query: str, top_k: int = 4) -> dict:
         found = retriever.search(text, top_k=k, cur=cur)
         if found["status"] == "empty":
             raise ToolError(
-                "KNOWLEDGE_BASE_EMPTY", "The knowledge base is empty. Run: python rag/ingest.py"
+                "KNOWLEDGE_BASE_EMPTY", "The knowledge base is empty. Run: python -m rag.ingest"
             )
         return ok(**found)
 
@@ -46,7 +47,7 @@ def list_policy_documents() -> dict:
         rows = cur.fetchall()
         if not rows:
             raise ToolError(
-                "KNOWLEDGE_BASE_EMPTY", "The knowledge base is empty. Run: python rag/ingest.py"
+                "KNOWLEDGE_BASE_EMPTY", "The knowledge base is empty. Run: python -m rag.ingest"
             )
         return ok(
             documents=[
@@ -72,7 +73,7 @@ def warm_up():
     """
     import sys
 
-    from embedder import get_embedder
+    from rag.embedder import get_embedder
 
     try:
         get_embedder().embed_query("warm up")

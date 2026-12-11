@@ -23,10 +23,15 @@ def test_every_configured_mcp_script_exists_under_backend_root():
     import json
 
     servers = json.loads((config.BACKEND_ROOT / "servers.json").read_text(encoding="utf-8"))
-    scripts = [entry["args"][0] for entry in servers["servers"].values()]
-    assert len(scripts) == 5
-    for script in scripts:
-        assert (config.BACKEND_ROOT / script).is_file(), script
+    modules = []
+    for entry in servers["servers"].values():
+        flag, module = entry["args"]
+        assert flag == "-m"
+        modules.append(module)
+    assert len(modules) == 5
+    for module in modules:
+        script = config.BACKEND_ROOT / f"{module.replace('.', '/')}.py"
+        assert script.is_file(), module
 
 
 def test_project_root_is_backend_parent():

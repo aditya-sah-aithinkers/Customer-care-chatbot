@@ -1,9 +1,10 @@
 """Tickets MCP server (4 tools): create_escalation, get_ticket_status,
 add_ticket_note, send_customer_email."""
 
-import policy
-from common import ToolError, clean_email, clean_text, iso, ok, run_tool
 from mcp.server.fastmcp import FastMCP
+
+from mcp_server import policy
+from mcp_server.common import ToolError, clean_email, clean_text, iso, ok, run_tool
 
 mcp = FastMCP("tickets")
 

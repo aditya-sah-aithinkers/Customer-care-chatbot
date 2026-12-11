@@ -7,23 +7,17 @@ about how smart a real model is: measure that with the eval tickets.
 """
 
 import json
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
 import openai
 import pytest
+from scripted import msg_text
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-
-from scripted import msg_text  # noqa: E402
-
-from agent import llm as llm_module  # noqa: E402
-from agent.llm import LLM, LLMConfig, LLMError, load_config  # noqa: E402
-from agent.mcp_tools import clean_schema  # noqa: E402
-from agent.policy_agent import _assistant_dict, _strip_thinking  # noqa: E402
+from agent import llm as llm_module
+from agent.llm import LLM, LLMConfig, LLMError, load_config
+from agent.mcp_tools import clean_schema
+from agent.policy_agent import _assistant_dict, _strip_thinking
 
 # ------------------------------------------------------------ unit: helpers ---
 

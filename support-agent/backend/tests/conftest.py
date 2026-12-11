@@ -1,7 +1,6 @@
 import importlib
 import importlib.util
 import os
-import sys
 import uuid
 from decimal import Decimal
 from pathlib import Path
@@ -13,20 +12,14 @@ from psycopg.conninfo import conninfo_to_dict
 from session_helpers import session_ids  # noqa: F401  (fixture shared by the u4 session tests)
 
 ROOT = Path(__file__).resolve().parents[1]
-MCP_SERVER_DIR = ROOT / "mcp_server"
 DATABASE_URL_TEST = os.getenv(
     "DATABASE_URL_TEST",
     "postgresql://support:support@localhost:5432/shop_test",
 )
 
-# Ensure any import of mcp_server.db uses the test database, never DATABASE_URL.
+# Ensure any import of mcp_server.database uses the test database, never DATABASE_URL.
 os.environ["DATABASE_URL"] = DATABASE_URL_TEST
 os.environ["EMBEDDING_PROVIDER"] = "hash"
-if str(MCP_SERVER_DIR) not in sys.path:
-    sys.path.insert(0, str(MCP_SERVER_DIR))
-RAG_DIR = ROOT / "rag"
-if str(RAG_DIR) not in sys.path:
-    sys.path.insert(0, str(RAG_DIR))
 
 
 def _validated_database_config():
@@ -68,19 +61,19 @@ def seeded_database():
             conn.execute(path.read_text(encoding="utf-8"))
         conn.commit()
 
-    ingest = importlib.import_module("ingest")
+    ingest = importlib.import_module("rag.ingest")
     ingest.run()
     return DATABASE_URL_TEST
 
 
 @pytest.fixture(scope="session")
 def server(seeded_database):
-    return importlib.import_module("payments_server")
+    return importlib.import_module("mcp_server.payments_server")
 
 
 @pytest.fixture(scope="session")
 def test_pool(server):
-    return importlib.import_module("database").pool
+    return importlib.import_module("mcp_server.database").pool
 
 
 @pytest.fixture
@@ -92,7 +85,7 @@ def db(test_pool):
 @pytest.fixture
 def restore_kb(seeded_database):
     """For tests that change kb_chunks: re-sync the real knowledge/ folder afterwards (u3)."""
-    ingest = importlib.import_module("ingest")
+    ingest = importlib.import_module("rag.ingest")
     yield
     report = ingest.run(ROOT / "knowledge", sync=True)
     assert not report["refused"] and not report["skipped"], report

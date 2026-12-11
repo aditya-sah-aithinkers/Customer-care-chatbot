@@ -6,5 +6,13 @@
     "scope": "classic",
     "status": "in-flight",
     "request": "891a80ec"
+  },
+  {
+    "uuid": "01a264c3-12d8-7cb7-b641-50f6f3809625",
+    "slug": "folder-structure",
+    "dirName": "261211-folder-structure",
+    "scope": "refactor",
+    "status": "complete",
+    "request": "e044b6f0"
   }
 ]

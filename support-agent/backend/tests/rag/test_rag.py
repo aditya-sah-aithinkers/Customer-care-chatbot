@@ -2,21 +2,17 @@
 
 These run with the offline 'hash' embedder (set in conftest.py), so they check the
 PIPELINE, not the quality of a real embedding model. Measure real quality on your own
-machine with:  python rag/eval_retrieval.py
+machine with:  python -m rag.eval_retrieval
 """
 
 import json
 import shutil
-import sys
 from pathlib import Path
 
-import chunker
-import knowledge_server as knowledge
-import retriever
+from mcp_server import knowledge_server as knowledge
+from rag import chunker, ingest, retriever
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "rag"))
-import ingest  # noqa: E402
 
 # --------------------------------------------------------------- chunking ---
 
@@ -118,7 +114,7 @@ def test_tied_keyword_scores_do_not_depend_on_where_rows_are_stored(db):
 
 def test_clear_questions_find_the_right_passage_in_the_top_3():
     # The offline test embedder only matches shared words, so we check the top 3, not the top 1.
-    # A real model should do better: measure it with rag/eval_retrieval.py.
+    # A real model should do better: measure it with python -m rag.eval_retrieval.
     cases = [
         ("When is a package considered lost?", "Lost packages"),
         ("What payment methods do you take?", "payment methods"),

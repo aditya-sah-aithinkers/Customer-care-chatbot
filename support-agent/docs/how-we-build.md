@@ -37,11 +37,12 @@ MCP tool's inputs or outputs.
 | API routes, services | `backend/app/api/`, `backend/app/services/` |
 | Agents | `backend/agent/` |
 | MCP tools | `backend/mcp_server/` |
+| Retrieval (chunking, embedding, search, ingest) | `backend/rag/` |
 | Policies for the knowledge base | `backend/knowledge/` |
 | Database changes | a new numbered file in `backend/db/migrations/` |
 | UI | `frontend/src/components/`, `frontend/src/pages/`; API calls only in `frontend/src/api/` and `frontend/src/hooks/` |
 | Docs | `docs/` (payload changes update `api-contract.md` first) |
-| Checks and tasks | `scripts/` |
+| Checks and tasks | `scripts/`, their tests in `scripts/tests/` |
 
 ## The local check
 

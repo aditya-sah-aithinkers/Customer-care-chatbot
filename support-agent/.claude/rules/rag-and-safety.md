@@ -2,7 +2,6 @@
 paths:
   - "backend/rag/**"
   - "backend/mcp_server/knowledge_server.py"
-  - "backend/mcp_server/retriever.py"
   - "backend/agent/checker.py"
 ---
 

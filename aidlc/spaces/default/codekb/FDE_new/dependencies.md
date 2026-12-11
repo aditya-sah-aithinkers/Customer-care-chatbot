@@ -1,72 +1,62 @@
 # Dependencies
 
-Library versions are listed once in technology-stack.md; this file covers how things depend on each other and what is risky about it.
+Paths are relative to `support-agent/backend/`.
 
-## External Runtime Dependencies
+## External dependencies
 
-| Dependency | Needed by | Failure behaviour in code |
-|---|---|---|
-| PostgreSQL 16 with pgvector | every MCP server, HTTP routers, ingest, tests | Tools return `INTERNAL_ERROR` and audit separately; `/health/ready` returns 503; most tests cannot run |
-| OpenAI-compatible LLM endpoint | Triage (model mode), PolicyAgent, Checker model review | `LLMError` -> automatic escalation ticket; triage falls back to `other`; model review counted as unusable (draft stands on code checks) |
-| fastembed model download (Hugging Face, about 130 MB, first use) | knowledge server, ingest | Warm-up failure logged to stderr; search then fails as a tool error |
-| Mock payment gateway (DB tables `gateway_settings`, `gateway_ledger`) | refunds | Modes simulate reject and timeouts; refunds stay `pending` until re-settled |
-| `.env` file | backend config, LLM keys, DB URL | Missing key raises `LLMError` with a setup hint |
+- Locked with hashes: `requirements.txt` and `requirements-dev.txt` (from the `.in` files); `frontend/package-lock.json`.
+- `requirements.in` lists pytest as a runtime dependency.
+- Services: an OpenAI-compatible LLM endpoint, PostgreSQL. The payment gateway is a local mock.
+- Versions are in `technology-stack.md`.
 
-## Internal Dependencies (module level)
+## Internal dependencies between folders
 
 ```mermaid
 flowchart LR
-  main["app/main.py"] --> api["app/api/*"]
-  main --> deps["app/dependencies.py"]
-  api --> deps
-  api --> orch["agent/orchestrator.py"]
-  api --> mm["app/services/mcp_manager.py"]
-  deps --> llm["agent/llm.py"]
-  deps --> mt["agent/mcp_tools.py"]
-  deps --> mm
-  deps --> ss["app/services/session_store.py"]
-  orch --> tri["agent/triage.py"]
-  orch --> pol["agent/policy_agent.py"]
-  orch --> chk["agent/checker.py"]
-  pol --> cm["agent/context_manager.py"]
-  pol --> pr["agent/prompts.py"]
-  tri --> util["agent/util.py"]
-  chk --> util
-  mt -.->|"MCP stdio"| srv["mcp_server/*_server.py"]
-  srv --> common["mcp_server/common.py"]
-  srv --> policy["mcp_server/policy.py"]
-  srv --> rs["mcp_server/refund_service.py"]
-  rs --> gw["mcp_server/mock_gateway.py"]
-  srv --> ret["mcp_server/retriever.py"]
-  ret --> emb["mcp_server/embedder.py"]
-  common --> db["mcp_server/db.py"]
-  ingest["rag/ingest.py"] --> chunker["mcp_server/chunker.py"]
-  ingest --> emb
-  ingest --> db
-  api -.->|"subprocess on reset"| ingest
+  app --> agent
+  app --> servers[servers.json]
+  agent --> servers
+  servers --> mcp_server
+  rag --> mcp_server
+  db --> rag
+  tests --> app
+  tests --> agent
+  tests --> mcp_server
+  tests --> rag
+  tests --> db
 ```
 
-<!-- Text fallback: app/main.py wires app/api routers and app/dependencies. Routers use dependencies, the orchestrator and the MCP manager. Dependencies create the LLM, McpTools, McpManager and SessionStore singletons. The orchestrator uses triage, policy_agent and checker; policy_agent uses context_manager and prompts; triage and checker use util. McpTools talks to the mcp_server processes over stdio. Servers use common, policy, refund_service (which uses mock_gateway) and retriever (which uses embedder); common uses the db pool. rag/ingest imports chunker, embedder and db from mcp_server, and the admin router runs ingest as a subprocess on reset. -->
+Text fallback: `app` uses `agent`; both start `mcp_server` through `servers.json`; `rag` imports from `mcp_server`; `db` imports `rag`; tests import all of them.
 
-- No circular imports were found.
-- `agent/` never imports `app/` (rule in .claude/rules/backend.md holds), except that `app/services/context_manager.py` re-exports `agent.context_manager`.
-- MCP server modules use script-directory imports (`import policy`, `from db import pool`), so they only resolve when launched as `python mcp_server/<name>.py` from `backend/` or with `mcp_server/` on `sys.path` (rag scripts and conftest.py insert it).
+## Flat imports
 
-## Cross-Package Dependencies
+These resolve only because a folder is on `sys.path` (see `code-structure.md`).
 
-| From | To | Mechanism | Contract |
-|---|---|---|---|
-| frontend | backend | HTTP REST + SSE (`/api`, `/health`) via Vite proxy or nginx proxy, or `VITE_API_URL` | docs/api-contract.md, frontend/src/types/api.ts (drift: `KnowledgePassage` fields) |
-| backend/app | backend/mcp_server | child processes from `servers.json`, MCP stdio | tool JSON results |
-| backend/app | backend/db, backend/rag | subprocess (`/api/reset`) | exit code + stdout |
-| backend/rag | backend/mcp_server | `sys.path` insert + import | Python functions |
-| backend/tests | all backend packages | `pythonpath = ["."]` + `sys.path` inserts | pytest |
+| Module | Imported by |
+|---|---|
+| `database` | `mcp_server/common.py:21`, `mock_gateway.py:14`, `refund_service.py:22`, `retriever.py:18`, `rag/ingest.py:29`, `tests/conftest.py:83` |
+| `common` | `knowledge_server.py:8`, `orders_server.py:6`, `payments_server.py:8`, `shipping_server.py:7`, `tickets_server.py:5`, `policy.py:10`, `refund_service.py:20` |
+| `policy` | `orders_server.py:4`, `payments_server.py:6`, `refund_service.py:19`, `shipping_server.py:6`, `tickets_server.py:4`, `tests/mcp/test_policy.py:4` |
+| `refund_service` | `orders_server.py:5`, `payments_server.py:7` |
+| `mock_gateway` | `refund_service.py:18`, `tests/mcp/test_tools.py:9-14` |
+| `retriever` | `knowledge_server.py:7`, `rag/eval_retrieval.py:27`, `tests/rag/test_rag.py:15` |
+| `chunker` | `rag/ingest.py:26`, `tests/rag/test_rag.py:13` |
+| `embedder` | `retriever.py:16`, `knowledge_server.py:75`, `rag/ingest.py:27`, `rag/eval_retrieval.py:28`, `tests/kb_helpers.py:7`, `tests/rag/test_embedder_cache.py:9` |
+| server modules | `tests/mcp/test_tools.py:9-14`, `tests/rag/test_rag.py:14`, `tests/conftest.py:78` |
+| `ingest` | `db/init_db.py:71`, `tests/conftest.py:71, 95`, `tests/app/test_init_db.py:152`, `tests/rag/test_ingest_sync.py:14`, `test_kb_end_to_end.py:13`, `test_rag.py:19` |
+| `init_db`, `apply_migrations`, `seed`, `seed_data` | `tests/app/test_init_db.py:23`, `db/init_db.py:29-30`, `db/seed.py:30` |
+| test helpers `scripted`, `session_helpers`, `context_helpers`, `kb_helpers`, `repo_paths`, `conftest` | test files, through pytest `pythonpath` |
 
-## Dependency Risks
+`tests/conftest.py:60-64` also loads `db/seed.py` by file location.
 
-- **Unpinned Python dependencies** (requirements.txt) and **no npm lockfile**: builds are not reproducible; `mcp` is bounded only by `<2`.
-- **Undeclared direct dependency**: `httpx` (mcp_manager.py, tests).
-- **Path-sensitive wiring**: `app/config.py` `BACKEND_ROOT` (`parents[2]`) breaks the `servers.json` lookup and the reset subprocess working directory (see code-quality-assessment.md).
-- **Process coupling**: MCP servers are children of the API process; hosting on serverless platforms (for example Vercel functions) would not support persistent stdio children or long SSE streams.
-- **Model download at runtime**: the knowledge server downloads the embedding model on first use unless the image pre-fetches it; the backend Dockerfile does not.
-- **Free-tier LLM limits**: pacing and fallbacks exist, but rate limits still surface as hand-overs.
+## Subprocess dependencies
+
+- `rag/ingest.py`: `scripts/task.sh:64, 85`, `tests/rag/test_ingest_sync.py:204`.
+- `db/seed.py`, `db/apply_migrations.py`: `app/api/admin.py:100-101`, `scripts/task.sh:62-63`.
+- `rag/eval_retrieval.py` is imported by nothing.
+
+## Facts that matter for a restructure
+
+- `retriever`, `chunker` and `embedder` are library code shared by the knowledge server and `rag/`.
+- `database` is shared by the MCP servers and `rag/`.
+- A check module name must not equal any backend module name (`tests/repo/test_lockfiles.py:52-57`).

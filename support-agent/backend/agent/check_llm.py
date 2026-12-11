@@ -1,8 +1,11 @@
 """
 Check that your chosen model works, and can call tools, BEFORE building on it.
 
-    python agent/check_llm.py                 # 3 quick checks
-    python agent/check_llm.py --list-models   # show the model names your provider offers now
+    python -m agent.check_llm                 # 3 quick checks
+    python -m agent.check_llm --list-models   # show the model names your provider offers now
+
+Run it from backend/. `python agent/check_llm.py`, the form the model error messages name,
+works too.
 
 Not every model can call tools. A model that fails check 3 is not usable for this project,
 however good it is at chatting.
@@ -10,11 +13,15 @@ however good it is at chatting.
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+if __name__ == "__main__" and not __package__:
+    # Run as a file: start again as a module so imports work by package name.
+    backend = Path(__file__).resolve().parents[1]
+    command = [sys.executable, "-m", "agent.check_llm", *sys.argv[1:]]
+    sys.exit(subprocess.run(command, cwd=backend, check=False).returncode)
 
 from agent.llm import LLM, LLMError  # noqa: E402
 

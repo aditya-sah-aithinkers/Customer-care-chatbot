@@ -6,18 +6,12 @@ bottom tells you exactly which agent is speaking.
 """
 
 import asyncio
-import sys
-from pathlib import Path
 
 import pytest
+from scripted import APPROVE, STRICT, make_llm, msg_text, msg_tools, triage_json
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-
-from scripted import APPROVE, STRICT, make_llm, msg_text, msg_tools, triage_json  # noqa: E402
-
-from agent.mcp_tools import McpTools  # noqa: E402
-from agent.orchestrator import OFF_TOPIC_REPLY, SupportOrchestrator  # noqa: E402
+from agent.mcp_tools import McpTools
+from agent.orchestrator import OFF_TOPIC_REPLY, SupportOrchestrator
 
 
 def run(coro):

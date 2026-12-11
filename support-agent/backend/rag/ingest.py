@@ -1,11 +1,12 @@
 """
 Load the documents in knowledge/ into the database so they can be searched.
 
-    python rag/ingest.py                        # add new and changed files; never removes
-    python rag/ingest.py --sync                 # also remove chunks of deleted files
-    python rag/ingest.py --sync --allow-empty   # let a sync empty the knowledge base
-    python rag/ingest.py --sync --rebuild       # re-embed every file (only with --sync)
+    python -m rag.ingest                        # add new and changed files; never removes
+    python -m rag.ingest --sync                 # also remove chunks of deleted files
+    python -m rag.ingest --sync --allow-empty   # let a sync empty the knowledge base
+    python -m rag.ingest --sync --rebuild       # re-embed every file (only with --sync)
 
+Run them from backend/.
 Run it again whenever you edit a document or switch EMBEDDING_PROVIDER. Set KNOWLEDGE_DIR to
 read another folder. First run with the default fastembed provider downloads the model
 (about 130 MB).
@@ -20,14 +21,11 @@ import os
 import sys
 from pathlib import Path
 
+from mcp_server.database import pool
+from rag.chunker import chunk_markdown
+from rag.embedder import get_embedder, to_pgvector
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "mcp_server"))
-
-from chunker import chunk_markdown  # noqa: E402
-from embedder import get_embedder, to_pgvector  # noqa: E402
-
-from database import pool  # noqa: E402
-
 KNOWLEDGE_DIR = Path(os.getenv("KNOWLEDGE_DIR") or ROOT / "knowledge")
 # One key for every run that changes kb_chunks: a second run waits for the first (BR1.11).
 KB_LOCK_KEY = 7_302_023_001

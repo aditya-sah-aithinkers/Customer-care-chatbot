@@ -36,7 +36,7 @@ Open `http://localhost:3000`. The first run seeds the database, applies migratio
 policy documents and downloads the embedding model (about 130 MB, kept on the `models`
 volume), so it takes a few minutes. `docker compose down -v` deletes the data and starts over.
 
-- Order: `db` becomes healthy, the one-shot `init` service runs `python db/init_db.py`, then
+- Order: `db` becomes healthy, the one-shot `init` service runs `python -m db.init_db`, then
   `backend` becomes healthy, then `frontend` starts.
 - `init` only fills what is missing: it seeds and migrates when a shop table is missing, and
   loads the policy documents when `kb_chunks` is empty, so data survives `down` / `up`. If it
@@ -53,27 +53,28 @@ bash scripts/task.sh setup    # once per clone: .venv, hashed Python install, np
 docker compose up -d db       # Postgres + pgvector on port 5432
 docker compose exec -T db createdb -U support shop_test   # test database, once
 cd backend
-../.venv/Scripts/python db/seed.py              # recreates the demo shop data
-../.venv/Scripts/python db/apply_migrations.py
-../.venv/Scripts/python rag/ingest.py           # indexes backend/knowledge/
+../.venv/Scripts/python -m db.seed              # recreates the demo shop data
+../.venv/Scripts/python -m db.apply_migrations
+../.venv/Scripts/python -m rag.ingest           # indexes backend/knowledge/
 cd ..
 bash scripts/task.sh dev      # uvicorn on :8000 and Vite on :5173
 ```
 
-On Linux/macOS use ../.venv/bin/python instead. Vite proxies `/api` and `/health` to port 8000.
+On Linux/macOS use ../.venv/bin/python instead. Backend commands run from `backend/` as modules
+(`python -m <package>.<module>`). Vite proxies `/api` and `/health` to port 8000.
 `backend/db/seed.py` recreates the shop schema: skip it when you want to keep existing order data.
 
 ## 4. Check the model before relying on it
 
 ```bash
 cd backend
-../.venv/Scripts/python agent/check_llm.py --list-models   # names your key can use
-../.venv/Scripts/python agent/check_llm.py                 # 3 checks, the last is tool calling
+../.venv/Scripts/python -m agent.check_llm --list-models   # names your key can use
+../.venv/Scripts/python -m agent.check_llm                 # 3 checks, the last is tool calling
 ```
 
 A model that fails the tool-calling check is not usable; set `LLM_MODEL` to another.
 Terminal chat (signed in as the email you pass, which limits the orders the agent can touch):
-`../.venv/Scripts/python agent/chat.py --email ravi@example.com`.
+`../.venv/Scripts/python -m agent.chat --email ravi@example.com`.
 
 ## 5. Tests and checks
 
@@ -88,7 +89,7 @@ when is in [how-we-build.md](how-we-build.md). Quick backend tests that need no 
 
 Backend tests use the `shop_test` database, the offline hash embedder and a scripted stand-in
 for the model (`backend/tests/scripted.py`), so no key or internet is needed. Retrieval quality:
-`../.venv/Scripts/python rag/eval_retrieval.py --verbose` from `backend/`; put the suggested
+`../.venv/Scripts/python -m rag.eval_retrieval --verbose` from `backend/`; put the suggested
 `RAG_MIN_SIMILARITY` in `.env`.
 
 Something fails? See [troubleshooting.md](troubleshooting.md).

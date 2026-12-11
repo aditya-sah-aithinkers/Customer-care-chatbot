@@ -10,7 +10,6 @@ import asyncio
 import shutil
 from pathlib import Path
 
-import ingest
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -21,6 +20,7 @@ from agent.mcp_tools import McpTools
 from agent.orchestrator import SupportOrchestrator
 from app.api import admin
 from app.services.session_store import SessionStore
+from rag import ingest
 
 pytestmark = pytest.mark.usefixtures("restore_kb")
 RETURN_QUESTION = "How long do I have to return something?"

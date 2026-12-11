@@ -1,0 +1,115 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR2",
+    "FR3",
+    "FR4.1",
+    "FR4.2",
+    "FR4.3",
+    "FR4.4",
+    "FR5",
+    "FR6.1",
+    "FR6.2",
+    "FR7",
+    "FR8",
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.1",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261211-folder-structure/construction/code-generation/code-summary.md"
+    },
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261211-folder-structure/construction/code-generation/code-summary.md"
+    },
+    {
+      "id": "FR2",
+      "status": "OK",
+      "target": "support-agent/.dockerignore"
+    },
+    {
+      "id": "FR3",
+      "status": "OK",
+      "target": "support-agent/backend/rag/retriever.py"
+    },
+    {
+      "id": "FR4.1",
+      "status": "OK",
+      "target": "support-agent/backend/rag/__init__.py"
+    },
+    {
+      "id": "FR4.2",
+      "status": "OK",
+      "target": "support-agent/scripts/tests/test_layout.py"
+    },
+    {
+      "id": "FR4.3",
+      "status": "OK",
+      "target": "support-agent/backend/servers.json"
+    },
+    {
+      "id": "FR4.4",
+      "status": "OK",
+      "target": "support-agent/backend/tests/app/test_module_commands.py"
+    },
+    {
+      "id": "FR5",
+      "status": "OK",
+      "target": "support-agent/scripts/tests/test_task_runner.py"
+    },
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "support-agent/frontend/src/components/operator/ResetModal.tsx"
+    },
+    {
+      "id": "FR6.2",
+      "status": "OK",
+      "target": "support-agent/frontend/src/test/a11y.test.tsx"
+    },
+    {
+      "id": "FR7",
+      "status": "OK",
+      "target": "support-agent/docs/ai-dlc/work-plan.md"
+    },
+    {
+      "id": "FR8",
+      "status": "OK",
+      "target": "support-agent/docs/setup.md"
+    },
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "support-agent/backend/tests/mcp/test_tools.py"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261211-folder-structure/construction/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "support-agent/scripts/check.sh"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "support-agent/scripts/skeleton_check.py"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261211-folder-structure/construction/code-generation/code-summary.md"
+    }
+  ]
+}

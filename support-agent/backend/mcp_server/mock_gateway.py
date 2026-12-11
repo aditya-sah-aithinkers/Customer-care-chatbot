@@ -11,7 +11,7 @@ Calls are idempotent by key: asking twice with the same key never pays twice.
 
 import uuid
 
-from database import pool
+from mcp_server.database import pool
 
 MODES = ("ok", "reject", "timeout_after", "timeout_before")
 

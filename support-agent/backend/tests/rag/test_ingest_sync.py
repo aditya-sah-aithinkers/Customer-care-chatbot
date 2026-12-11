@@ -11,9 +11,10 @@ import subprocess
 import sys
 import threading
 
-import ingest
 import pytest
 from kb_helpers import REAL_KNOWLEDGE_DIR, CountingEmbedder, chunk_rows, sources, write_policy
+
+from rag import ingest
 
 pytestmark = pytest.mark.usefixtures("restore_kb")
 BACKEND = REAL_KNOWLEDGE_DIR.parent
@@ -198,10 +199,10 @@ def test_two_runs_started_together_both_finish_without_overlap(db, folder):
 
 
 def cli(folder, *args, **env_overrides):
-    """python rag/ingest.py against shop_test (DATABASE_URL from conftest), hash embedder."""
+    """python -m rag.ingest against shop_test (DATABASE_URL from conftest), hash embedder."""
     env = {**os.environ, "KNOWLEDGE_DIR": str(folder), **env_overrides}
     return subprocess.run(
-        [sys.executable, "rag/ingest.py", *args],
+        [sys.executable, "-m", "rag.ingest", *args],
         cwd=BACKEND,
         env=env,
         capture_output=True,

@@ -21,7 +21,7 @@ services:
     build:
       context: .
       dockerfile: infra/backend.Dockerfile
-    command: ["python", "db/init_db.py"]
+    command: ["python", "-m", "db.init_db"]
     env_file:
       - .env
     environment:

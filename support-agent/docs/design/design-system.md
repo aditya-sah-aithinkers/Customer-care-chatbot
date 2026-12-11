@@ -7,4 +7,4 @@
    - Primary brand accent: `#2f5a46` (`bg-brand`), soft tint `#eef4f0` (`bg-brand-soft`).
    - Neutral surfaces: `stone-50` canvas, `white` cards/headers, `stone-200` 1px borders.
    - Font stack: self-hosted `Inter` body + monospace for order IDs and DB table values.
-4. **Component hierarchy:** Every UI concern lives in its own <150-line component under `frontend/src/components/{layout,chat,inspector,modals}`.
+4. **Component hierarchy:** Every UI concern lives in its own <150-line component under `frontend/src/components/{layout,chat,inspector,operator}`.

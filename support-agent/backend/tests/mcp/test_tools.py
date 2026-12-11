@@ -6,12 +6,13 @@ Tools are plain Python functions, so we call them directly (no MCP client needed
 import threading
 from decimal import Decimal
 
-import mock_gateway
-import orders_server as orders
-import payments_server as payments
 import pytest
-import shipping_server as shipping
-import tickets_server as tickets
+
+from mcp_server import mock_gateway
+from mcp_server import orders_server as orders
+from mcp_server import payments_server as payments
+from mcp_server import shipping_server as shipping
+from mcp_server import tickets_server as tickets
 
 
 def audit_rows(db, tool, order_id, outcome):

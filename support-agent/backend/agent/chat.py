@@ -2,31 +2,27 @@
 Talk to the support agent in your terminal. Each message goes through triage, the policy
 agent and the checker, and you see each step live with how long it took.
 
-    python agent/chat.py --email ravi@example.com
-    python agent/chat.py --email mina@example.com --quiet         # hide behind-the-scenes lines
-    python agent/chat.py --email mina@example.com --checker full  # model review on every reply
-    python agent/chat.py --email mina@example.com --triage model  # always classify with the model
-    python agent/chat.py --email mina@example.com --triage off --checker off  # old single agent
+    python -m agent.chat --email ravi@example.com
+    python -m agent.chat --email mina@example.com --quiet         # hide behind-the-scenes lines
+    python -m agent.chat --email mina@example.com --checker full  # model review on every reply
+    python -m agent.chat --email mina@example.com --triage model  # always classify with the model
+    python -m agent.chat --email mina@example.com --triage off --checker off  # old single agent
 
+Run it from backend/.
 You are "signed in" as the email you pass. The agent can only touch that customer's orders.
 Try (as ravi):  "Where is my order E1001?"   "I want to return order E1001, it is too small"
                 "What is your return policy for gift cards?"
-Type 'exit' to quit. Run  python db/seed.py && python db/apply_migrations.py  to reset the data.
+Type 'exit' to quit. Run  python -m db.seed && python -m db.apply_migrations  to reset the data.
 """
 
 import argparse
 import asyncio
 import json
-import sys
 import time
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from agent.llm import LLM, LLMError  # noqa: E402
-from agent.mcp_tools import McpTools  # noqa: E402
-from agent.orchestrator import CHECKER_MODES, TRIAGE_MODES, SupportOrchestrator  # noqa: E402
+from agent.llm import LLM, LLMError
+from agent.mcp_tools import McpTools
+from agent.orchestrator import CHECKER_MODES, TRIAGE_MODES, SupportOrchestrator
 
 AGENT_NAMES = {"triage": "Triage", "policy": "Policy agent", "checker": "Checker"}
 

@@ -1,7 +1,7 @@
 """
 First-run-only database init, run by the one-shot `init` service in docker-compose.yml.
 
-    python db/init_db.py
+    python -m db.init_db      (from backend/)
 
 - Seeds the shop (schema.sql, then every migration in name order) only when a table that
   schema.sql or a migration creates is missing: a brand-new database, or an earlier init that
@@ -10,7 +10,7 @@ First-run-only database init, run by the one-shot `init` service in docker-compo
   unreadable or empty policy file is named in the log and does not stop start-up.
 - Exits 0 when the database is ready, non-zero naming the failed step otherwise.
 
-Reuses seed.seed(), apply_migrations.main() and rag/ingest.run(); it does not copy them.
+Reuses seed.seed(), apply_migrations.main() and rag.ingest.run(); it does not copy them.
 """
 
 import logging
@@ -21,14 +21,9 @@ from pathlib import Path
 
 import psycopg
 
+from db import apply_migrations, seed  # both load .env on import
+
 DB_DIR = Path(__file__).resolve().parent
-BACKEND = DB_DIR.parent
-if str(DB_DIR) not in sys.path:
-    sys.path.insert(0, str(DB_DIR))
-
-import apply_migrations  # noqa: E402  (loads .env like the other db scripts)
-import seed  # noqa: E402
-
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://support:support@localhost:5432/shop")
 CREATE_TABLE = re.compile(
     r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE
@@ -64,11 +59,8 @@ def inspect(database_url: str) -> dict:
 
 
 def _ingest() -> dict:
-    # Imported here: rag/ingest.py opens a connection pool on import.
-    rag_dir = str(BACKEND / "rag")
-    if rag_dir not in sys.path:
-        sys.path.insert(0, rag_dir)
-    import ingest
+    # Imported here: rag.ingest opens a connection pool on import.
+    from rag import ingest
 
     return ingest.run()
 

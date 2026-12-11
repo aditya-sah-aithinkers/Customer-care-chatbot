@@ -15,11 +15,9 @@ leave us in a wrong state:
 
 import logging
 
-import mock_gateway
-import policy
-from common import ToolError, audit, fail, money, ok
-
-from database import pool
+from mcp_server import mock_gateway, policy
+from mcp_server.common import ToolError, audit, fail, money, ok
+from mcp_server.database import pool
 
 log = logging.getLogger("support-tools")
 

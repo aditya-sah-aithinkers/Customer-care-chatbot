@@ -1,7 +1,7 @@
 """Demo reset endpoint: reseed the shop, reapply migrations and delete the stored chat history;
 the knowledge base is kept.
 
-Reset never runs ingest: only `rag/ingest.py [--sync]` (`scripts/task.sh kb-sync`) changes
+Reset never runs ingest: only `python -m rag.ingest [--sync]` (`scripts/task.sh kb-sync`) changes
 kb_chunks. The concurrency race and gateway demos are in `admin_demos.py`, the scenario
 runner in `scenarios.py`.
 """
@@ -52,9 +52,9 @@ def clear_chat_history(db_connect_fn) -> int:
         return deleted
 
 
-async def run_step(name: str, script: str) -> str:
-    """One named Reset step running a backend script."""
-    return await named_step(name, run_command(script))
+async def run_step(name: str, module: str) -> str:
+    """One named Reset step running a backend module (`python -m <module>`)."""
+    return await named_step(name, run_command("-m", module))
 
 
 async def named_step(name: str, work):
@@ -97,8 +97,8 @@ async def reset():
                 "The assistant is still writing a reply. Try again when it has finished.",
             )
         started = time.perf_counter()
-        seed_output = await run_step("seed", "db/seed.py")
-        migration_output = await run_step("migrations", "db/apply_migrations.py")
+        seed_output = await run_step("seed", "db.seed")
+        migration_output = await run_step("migrations", "db.apply_migrations")
         await named_step("chat_history", asyncio.to_thread(clear_chat_history, db_connect))
         knowledge = await knowledge_status()
         await manager.restart()

@@ -59,14 +59,14 @@ task_reset() {
   py="$(python_or_die)" || exit 1
   (
     cd "$PROJECT_DIR/backend" \
-      && "$py" db/seed.py \
-      && "$py" db/apply_migrations.py \
-      && "$py" rag/ingest.py
+      && "$py" -m db.seed \
+      && "$py" -m db.apply_migrations \
+      && "$py" -m rag.ingest
   ) || die "task reset: failed (is the database up? docker compose up -d --wait db)"
 }
 
 # kb-sync [--allow-empty] [--rebuild]: the only way to remove chunks of deleted policy files.
-# Passes the exit code of rag/ingest.py through: 0 done, 1 refused or a file skipped,
+# Passes the exit code of rag.ingest through: 0 done, 1 refused or a file skipped,
 # 2 usage error, 3 the sync failed and was rolled back.
 task_kb_sync() {
   local arg
@@ -82,7 +82,7 @@ task_kb_sync() {
   local py
   py="$(python_or_die)" || exit 1
   cd "$PROJECT_DIR/backend" || die "task kb-sync: no backend folder"
-  "$py" rag/ingest.py --sync "$@"
+  "$py" -m rag.ingest --sync "$@"
   exit $?
 }
 

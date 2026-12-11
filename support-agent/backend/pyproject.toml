@@ -9,9 +9,10 @@ description = "Multi-agent customer support backend with MCP servers and pgvecto
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
-# "tests" holds the helper modules shared by the test folders.
-pythonpath = [".", "tests"]
-testpaths = ["tests"]
+# "tests" holds the helper modules shared by the test folders. ../scripts/tests holds the
+# tests of the repository tooling; they import from ../scripts and ../scripts/checks.
+pythonpath = [".", "tests", "../scripts", "../scripts/checks"]
+testpaths = ["tests", "../scripts/tests"]
 addopts = "-q"
 
 # Lint and format (team.md Code Style, FR11.2). scripts/check.sh runs both as blocking steps
@@ -25,7 +26,7 @@ extend-exclude = [".venv", ".agents", "node_modules", "dist"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "agent", "mcp_server", "rag", "db", "database"]
+known-first-party = ["app", "agent", "mcp_server", "rag", "db"]
 
 # Coverage (FR11.3, NFR1.4): scripts/check.sh --full writes coverage.xml for diff-cover.
 [tool.coverage.run]

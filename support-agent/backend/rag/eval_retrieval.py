@@ -1,8 +1,8 @@
 """
 Measure how good the search is, and pick a sensible confidence threshold.
 
-    python rag/eval_retrieval.py
-    python rag/eval_retrieval.py --top-k 4 --min-hit 0.85 --verbose
+    python -m rag.eval_retrieval
+    python -m rag.eval_retrieval --top-k 4 --min-hit 0.85 --verbose
 
 For each question in rag/eval_questions.json we know which passage SHOULD come back.
   hit@1   the right passage was ranked first
@@ -21,11 +21,10 @@ import statistics
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "mcp_server"))
+from rag import retriever
+from rag.embedder import get_embedder
 
-import retriever  # noqa: E402
-from embedder import get_embedder  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def matches(result, expected):

@@ -25,12 +25,12 @@ Policy documents live in `backend/knowledge/` and are indexed into the `kb_chunk
 bash scripts/task.sh kb-sync          # add new, re-index changed, remove deleted files
 ```
 
-- Plain `python rag/ingest.py` (and first start) only adds or re-indexes; it never removes.
+- Plain `python -m rag.ingest` (from `backend/`, and on first start) only adds or re-indexes; it never removes.
 - `kb-sync` is the only way to remove chunks of deleted files. It refuses to empty the knowledge
   base unless you pass `--allow-empty`; `--rebuild` re-embeds every file.
 - An empty or non-UTF-8 file is skipped and keeps its chunks.
 - Exit codes: 0 done, 1 refused or a file skipped, 2 usage error, 3 failed with nothing changed.
-- After a retrieval change, run `rag/eval_retrieval.py --verbose` from `backend/`.
+- After a retrieval change, run `python -m rag.eval_retrieval --verbose` from `backend/`.
 
 ## Operator mode
 

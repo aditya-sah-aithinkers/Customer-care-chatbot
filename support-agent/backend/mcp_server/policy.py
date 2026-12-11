@@ -7,7 +7,7 @@ The two lookup helpers at the top touch the database through a cursor you pass i
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
-from common import NOT_FOUND_MSG, ToolError
+from mcp_server.common import NOT_FOUND_MSG, ToolError
 
 RETURN_WINDOW_DAYS = 30
 AUTO_REFUND_LIMIT = Decimal("100.00")

@@ -3,9 +3,11 @@ get_refund_status, issue_store_credit."""
 
 from decimal import Decimal
 
-import policy
-import refund_service as refunds
-from common import (
+from mcp.server.fastmcp import FastMCP
+
+from mcp_server import policy
+from mcp_server import refund_service as refunds
+from mcp_server.common import (
     ToolError,
     clean_email,
     clean_key,
@@ -17,7 +19,6 @@ from common import (
     parse_amount,
     run_tool,
 )
-from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("payments")
 

@@ -6,17 +6,12 @@ test_orchestrator.py.
 """
 
 import asyncio
-import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+from scripted import make_llm, msg_text, step, triage_json
 
-from scripted import make_llm, msg_text, step, triage_json  # noqa: E402
-
-from agent.checker import build_evidence, code_checks  # noqa: E402
-from agent.triage import run_triage  # noqa: E402
-from agent.util import parse_json_object  # noqa: E402
+from agent.checker import build_evidence, code_checks
+from agent.triage import run_triage
+from agent.util import parse_json_object
 
 # ----------------------------------------------------------------- helpers ---
 

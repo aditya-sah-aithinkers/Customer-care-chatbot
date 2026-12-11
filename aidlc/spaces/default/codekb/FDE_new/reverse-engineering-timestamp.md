@@ -2,21 +2,16 @@
 
 ## Run Record
 
-- Date: 2026-12-04
-- Commit: unknown
-- Repository: FDE_new (unrecorded project-root repo; the workspace is not a git repository)
-- Breadth: full rescan (no prior store), depth Standard
-- Method: static reading only; no tests, builds or programs were run
-- Analyzed deeply: support-agent/backend/ (app, agent, mcp_server, rag scripts, db schema and migrations, test fixtures and the RAG, API, context, policy and DB-viewer tests), support-agent/frontend/, support-agent/infra/, support-agent/docker-compose.yml, support-agent/.github/, support-agent/docs/ and top-level docs and rules, root skills-lock.json
-- Left out unopened: support-agent/.venv/, `.pytest_cache/` folders, `__pycache__/` folders, support-agent/.env (secrets), support-agent/shop.db (gitignored binary), vendored third-party skills in .agents/ and support-agent/.agents/, and AI-DLC's own install (.claude/, aidlc/, the AI-DLC block of the root .gitignore)
+- Date: 2026-12-11
+- Commit: 2aa99534f27f8cfa93986e76718cd9d88ae37b1d
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: full
-intent: mentor-fixes
-fingerprint: unknown
+intent: folder-structure
+fingerprint: 2f6bce7213f7fae797239c0b5412d3f30a4b3250
 analyzed:
   paths:
     - ./
@@ -30,15 +25,11 @@ analyzed:
     - React Chat Frontend
     - Container and Proxy Infrastructure
     - CI Pipeline
+    - Developer Scripts and Quality Checks
     - Project Documentation and Agent Rules
 shallow:
   paths:
-    - support-agent/backend/db/seed.py
-    - support-agent/backend/tests/test_agent.py
-    - support-agent/backend/tests/test_multi_agent.py
-    - support-agent/backend/tests/test_fast_paths.py
-    - support-agent/backend/tests/test_tools.py
-    - support-agent/backend/tests/test_concurrency.py
-    - support-agent/backend/knowledge/
-    - support-agent/backend/rag/eval_questions.json
+    - support-agent/backend/tests/
+    - support-agent/frontend/src/test/
+    - support-agent/docs/
 ```

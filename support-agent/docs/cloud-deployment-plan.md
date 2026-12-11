@@ -53,7 +53,7 @@ The backend is not reachable directly from the internet (security group allows t
 
 ## Database migrations
 
-A one-shot ECS task from the backend image runs `backend/db/apply_migrations.py` before the new backend
+A one-shot ECS task from the backend image runs `python -m db.apply_migrations` before the new backend
 version starts (the same order as the Compose `init` service). Migrations are additive; a
 destructive change needs its own plan. The demo seed runs only on an empty database.
 
@@ -66,7 +66,7 @@ and the ALB health check uses it.
 ## Knowledge-base sync (kb-sync)
 
 Policy files ship in the backend image (`backend/knowledge/`). After a deploy that changes them,
-a one-shot task runs `python rag/ingest.py --sync`. It refuses to empty the knowledge base and
+a one-shot task runs `python -m rag.ingest --sync`. It refuses to empty the knowledge base and
 changes nothing on failure. Reset never touches the knowledge base.
 
 ## Cost estimate (rough, monthly, us-east-1)

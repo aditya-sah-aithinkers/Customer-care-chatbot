@@ -15,16 +15,16 @@ Start here: [support-agent/docs/setup.md](support-agent/docs/setup.md). Folder-b
 | `.github/workflows/` | CI: re-runs the local check after every push to `main`. |
 | `.githooks/` | Tracked git hooks that run the local check before a commit or push. |
 | `support-agent/` | The application. |
-| `support-agent/backend/` | Python: FastAPI app, agents, MCP servers, RAG, database and tests. |
+| `support-agent/backend/` | Python: FastAPI app, agents, MCP servers, RAG, database and application tests. |
 | `support-agent/frontend/` | React + TypeScript + Vite + Tailwind UI. |
 | `support-agent/frontend/src/api/` | The only place that calls the REST API. |
 | `support-agent/frontend/src/hooks/` | React hooks, including the chat SSE stream. |
-| `support-agent/frontend/src/components/` | UI components: chat, layout, inspector and modals folders. |
+| `support-agent/frontend/src/components/` | UI components: chat, layout, inspector and operator folders. |
 | `support-agent/frontend/src/pages/` | Page components (`SupportChatPage.tsx`). |
 | `support-agent/frontend/src/theme/` | Colour tokens shared with Tailwind. |
 | `support-agent/infra/` | Dockerfiles and nginx configs. |
 | `support-agent/docs/` | Hand-off docs (listed below). |
-| `support-agent/scripts/` | Task runner, local check, structure checks, end-to-end verify. |
+| `support-agent/scripts/` | Task runner, local check, structure checks, end-to-end verify, and their tests (`support-agent/scripts/tests/`). |
 
 Why the folders are laid out this way: [project structure research](support-agent/docs/research/project-structure-and-competitors.md).
 

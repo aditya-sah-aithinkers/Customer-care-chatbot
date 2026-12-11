@@ -3,14 +3,8 @@
 Runs the endpoints against the test database without starting the MCP servers (no lifespan).
 """
 
-import sys
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
 
 
 @pytest.fixture

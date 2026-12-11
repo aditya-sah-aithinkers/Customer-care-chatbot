@@ -3,9 +3,10 @@ report_lost_package. Carrier data lives in the shipments table (our mock carrier
 
 from datetime import date
 
-import policy
-from common import ToolError, clean_email, clean_text, iso, ok, run_tool
 from mcp.server.fastmcp import FastMCP
+
+from mcp_server import policy
+from mcp_server.common import ToolError, clean_email, clean_text, iso, ok, run_tool
 
 mcp = FastMCP("shipping")
 

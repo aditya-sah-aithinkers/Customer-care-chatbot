@@ -6,8 +6,9 @@ fastembed's TextEmbedding is replaced by a recording stub, so nothing is downloa
 import sys
 import types
 
-import embedder
 import pytest
+
+from rag import embedder
 
 
 class RecordingTextEmbedding:

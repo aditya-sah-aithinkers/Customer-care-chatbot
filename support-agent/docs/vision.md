@@ -30,11 +30,11 @@ cannot answer safely, it opens a ticket for a person instead of guessing.
 | Measure | Target | How it is measured |
 |---|---|---|
 | Grounded policy answers | the scripted policy question is answered from `returns_and_refunds.md` and approved by the Checker | `scripts/skeleton_check.py` in `scripts/verify.sh` |
-| Retrieval quality | every evaluation question finds its expected document; out-of-scope questions are rejected | `backend/rag/eval_retrieval.py --verbose` |
+| Retrieval quality | every evaluation question finds its expected document; out-of-scope questions are rejected | `python -m rag.eval_retrieval --verbose` from `backend/` |
 | No unverified claims | a reply with an amount, order or ticket number the tools did not return is rejected | `backend/tests/agent/test_multi_agent.py` |
 | Start from a clean machine | one command to a ready stack | `docker compose up` then `/health/ready` returns 200 |
 | Code quality | 80% line coverage on new and changed code; lint and type checks clean | `scripts/check.sh` |
-| Accessible UI | no axe violations; keyboard-only path works | `frontend/src/a11y.test.tsx` |
+| Accessible UI | no axe violations; keyboard-only path works | `frontend/src/test/a11y.test.tsx` |
 
 ## Demo acceptance criteria
 

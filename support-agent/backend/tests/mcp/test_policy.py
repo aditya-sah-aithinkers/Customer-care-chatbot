@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-import policy
+from mcp_server import policy
 
 
 def test_automatic_refund_limit_is_cumulative_per_order():

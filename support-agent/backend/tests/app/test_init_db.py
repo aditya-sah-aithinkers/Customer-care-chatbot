@@ -15,13 +15,9 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from db import init_db
+
 BACKEND = Path(__file__).resolve().parents[2]
-DB_DIR = BACKEND / "db"
-if str(DB_DIR) not in sys.path:
-    sys.path.insert(0, str(DB_DIR))
-
-import init_db  # noqa: E402
-
 MARKER = "init-db-marker@example.test"
 
 
@@ -149,7 +145,7 @@ def test_unreadable_policy_file_on_first_start_is_named_and_start_up_continues(
     database_url, caplog, tmp_path, monkeypatch, restore_kb
 ):
     """BR1.12, NFR8.10, NFR9.3: the other files load, the bad one is logged, exit 0."""
-    import ingest
+    from rag import ingest
 
     work = tmp_path / "knowledge"
     shutil.copytree(BACKEND / "knowledge", work)
@@ -173,7 +169,7 @@ def test_unreachable_database_exits_non_zero_naming_the_step():
     env = dict(os.environ)
     env["DATABASE_URL"] = "postgresql://support:support@127.0.0.1:1/shop_test"
     process = subprocess.run(
-        [sys.executable, str(DB_DIR / "init_db.py")],
+        [sys.executable, "-m", "db.init_db"],
         cwd=BACKEND,
         env=env,
         capture_output=True,

@@ -7,17 +7,12 @@ The LLM wrapper's own unit tests are in test_agent.py.
 
 import asyncio
 import json
-import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+from scripted import make_llm, msg_text, msg_tools
 
-from scripted import make_llm, msg_text, msg_tools  # noqa: E402
-
-from agent.llm import LLMError  # noqa: E402
-from agent.mcp_tools import McpTools  # noqa: E402
-from agent.policy_agent import PolicyAgent  # noqa: E402
+from agent.llm import LLMError
+from agent.mcp_tools import McpTools
+from agent.policy_agent import PolicyAgent
 
 # --------------------------------------------- integration: real MCP servers ---
 

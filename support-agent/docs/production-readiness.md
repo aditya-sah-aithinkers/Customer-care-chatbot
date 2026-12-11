@@ -6,18 +6,18 @@ and proof. Status: **done**, **partial** or **not done**.
 | Item | Status | Proof |
 |---|---|---|
 | Operator endpoints closed by default, Bearer token when on | done | `backend/tests/app/test_operator_auth.py`, `backend/tests/app/test_operator_config.py`, `backend/tests/app/test_route_inventory.py` |
-| Public proxy blocks operator paths | done | `backend/tests/repo/test_nginx_config.py`, step 3 of `scripts/verify.sh` |
+| Public proxy blocks operator paths | done | `scripts/tests/test_nginx_config.py`, step 3 of `scripts/verify.sh` |
 | Honest health and readiness (`/health/ready`) | done | `backend/tests/app/test_health_ready.py`, `backend/tests/mcp/test_mcp_startup.py` |
 | Errors logged, never swallowed | done | `backend/tests/app/test_swallowed_errors.py` |
 | Bounded agent context; sessions survive a restart | done | `backend/tests/agent/test_context_bounds.py`, `backend/tests/app/test_session_rebuild.py` |
 | Knowledge base survives file removal and Reset | done | `backend/tests/rag/test_kb_end_to_end.py` |
 | One-command start with database initialisation | done | `backend/tests/app/test_init_db.py`, `scripts/verify.sh` |
-| Quality gates (lint, types, tests, 80% changed-line coverage) | done | `scripts/check.sh`, `backend/tests/repo/test_git_hooks.py`, `backend/tests/repo/test_diff_coverage.py` |
-| CI after every push to `main` | done | `backend/tests/repo/test_ci_workflow.py` |
-| Pinned, hashed dependencies | done | `backend/tests/repo/test_lockfiles.py` |
-| Accessible UI (axe, keyboard, contrast) | done | `frontend/src/a11y.test.tsx`, `frontend/src/theme/colors.test.ts` |
-| Secrets only from the environment | done | `backend/tests/app/test_operator_config.py`, `backend/tests/repo/test_docs.py` (secret scan) |
-| API contract covers every route | done | `backend/tests/repo/test_docs.py` |
+| Quality gates (lint, types, tests, 80% changed-line coverage) | done | `scripts/check.sh`, `scripts/tests/test_git_hooks.py`, `scripts/tests/test_diff_coverage.py` |
+| CI after every push to `main` | done | `scripts/tests/test_ci_workflow.py` |
+| Pinned, hashed dependencies | done | `scripts/tests/test_lockfiles.py` |
+| Accessible UI (axe, keyboard, contrast) | done | `frontend/src/test/a11y.test.tsx`, `frontend/src/theme/colors.test.ts` |
+| Secrets only from the environment | done | `backend/tests/app/test_operator_config.py`, `scripts/tests/test_docs.py` (secret scan) |
+| API contract covers every route | done | `scripts/tests/test_docs.py` |
 | HTTPS | not done | Planned at the load balancer: [cloud-deployment-plan.md](cloud-deployment-plan.md) |
 | Real customer authentication | not done | Demo customer picker only (see limits) |
 | Rate limiting | not done | See limits |

@@ -4,7 +4,7 @@ Base URL in dev: `http://127.0.0.1:8000` (proxied by Vite `frontend/vite.config.
 
 ## Route index
 
-Every registered route (checked by `backend/tests/repo/test_docs.py`). Access: **public** routes are
+Every registered route (checked by `scripts/tests/test_docs.py`). Access: **public** routes are
 open; **operator** routes answer 404 unless `OPERATOR_MODE=on`, then 401 without a valid
 `Authorization: Bearer <OPERATOR_TOKEN>` (see Operator mode). Unhandled errors use
 `{ "detail": ... }`. The API docs (`/docs`, `/redoc`, `/openapi.json`) exist only with operator mode on.
@@ -90,7 +90,7 @@ All endpoints in this section are **operator** endpoints (see Operator mode).
 - `GET /api/db` -> `{ reset_at, gateway_mode, demo_customers, tables: [{ name, label, about, total, changed }] }`
 - `GET /api/db/{name}?q=&scope=demo|all&changed=false&limit=300` -> `{ table, label, about, columns, rows, total, shown, scope }`
 - `POST /api/reset` -> `{ success, seed, migration, knowledge, servers, chats_ended, elapsed_ms }`
-  - Same fields as before. Reset restores the shop data only (seed, then migrations) and never changes the knowledge base: `knowledge` is `"knowledge base unchanged: <n> chunks"`, or `"knowledge base unchanged (chunk count unavailable: <error>)"` when the count cannot be read (Reset still succeeds). The knowledge base is changed only by `python rag/ingest.py [--sync]` / `bash scripts/task.sh kb-sync`, never over HTTP.
+  - Same fields as before. Reset restores the shop data only (seed, then migrations) and never changes the knowledge base: `knowledge` is `"knowledge base unchanged: <n> chunks"`, or `"knowledge base unchanged (chunk count unavailable: <error>)"` when the count cannot be read (Reset still succeeds). The knowledge base is changed only by `python -m rag.ingest [--sync]` / `bash scripts/task.sh kb-sync`, never over HTTP.
   - Reset also deletes all stored chat history (every row of `chat_turns`) in its `chat_history` step, after seed and migrations; a database without that table skips the step. Every chat ends: `chats_ended` counts the sessions that were in memory, and an old session id then gets HTTP 404 `SESSION_NOT_FOUND` from `POST /api/chat/stream` (it is not restored).
   - A failing step returns HTTP 500 with the usual `{ detail }` body, `detail` = `"Reset failed at step <seed|migrations|chat_history>: <error, last 1500 characters>"`; it never contains environment values such as the database URL.
 - `GET /api/tools`, `POST /api/call`, `GET /api/gateway`, `POST /api/gateway` (operator)

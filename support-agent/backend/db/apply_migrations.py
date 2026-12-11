@@ -1,9 +1,9 @@
 """
 Apply every SQL file in db/migrations (in name order).
 
-Run it after seeding, every time you re-seed:
-    python db/seed.py
-    python db/apply_migrations.py
+Run it from backend/ after seeding, every time you re-seed:
+    python -m db.seed
+    python -m db.apply_migrations
 """
 
 import os
