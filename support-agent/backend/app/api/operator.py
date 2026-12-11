@@ -8,7 +8,7 @@ import logging
 
 from fastapi import APIRouter, Request
 
-from app.operator import active_settings, check_credential
+from app.operator_auth import active_settings, check_credential
 from app.schemas import OperatorStatus
 
 router = APIRouter(prefix="/api/operator", tags=["operator"])

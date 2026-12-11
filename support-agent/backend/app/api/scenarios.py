@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.admin import reset
 from app.dependencies import manager
-from app.operator import require_operator
+from app.operator_auth import require_operator
 from app.services.mcp_manager import call_mcp_tool
 from app.services.scenario_cases import (
     ScenarioCase,

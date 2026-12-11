@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.config import BACKEND_ROOT
 from app.dependencies import db_connect, manager, reset_lock, session_store
-from app.operator import require_operator
+from app.operator_auth import require_operator
 
 # Operator only (u5, FR8.1): 404 with operator mode off, 401 without the token.
 router = APIRouter(prefix="/api", tags=["admin"], dependencies=[Depends(require_operator)])

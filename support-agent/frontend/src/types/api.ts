@@ -1,4 +1,4 @@
-export interface CustomerOrder {
+interface CustomerOrder {
   order_id: string;
   status: string;
   total: string;
@@ -102,7 +102,7 @@ export type SseEvent =
     }
   | { type: "error"; message: string };
 
-export interface DbTableSummary {
+interface DbTableSummary {
   name: string;
   label: string;
   about: string;

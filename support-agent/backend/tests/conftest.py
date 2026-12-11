@@ -80,7 +80,7 @@ def server(seeded_database):
 
 @pytest.fixture(scope="session")
 def test_pool(server):
-    return importlib.import_module("db").pool
+    return importlib.import_module("database").pool
 
 
 @pytest.fixture
@@ -176,7 +176,7 @@ OPERATOR_TEST_TOKEN = "test-operator-token-0123456789abcdefghij"
 def _use_operator_settings(monkeypatch, mode, token):
     """Patch the settings the operator guard, middleware and status route read (u5)."""
     from app import config
-    from app.operator import OperatorSettings
+    from app.operator_auth import OperatorSettings
 
     monkeypatch.setattr(config, "OPERATOR", OperatorSettings(mode=mode, token=token))
 

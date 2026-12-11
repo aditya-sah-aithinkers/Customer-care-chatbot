@@ -3,7 +3,7 @@ import { vi } from "vitest";
 
 export const OPERATOR_TOKEN = "op-token-0123456789abcdef0123456789abcdef";
 
-export const CUSTOMERS = [
+const CUSTOMERS = [
   { email: "ada@example.com", name: "Ada", orders: [] },
   { email: "bob@example.com", name: "Bob", orders: [] },
 ];

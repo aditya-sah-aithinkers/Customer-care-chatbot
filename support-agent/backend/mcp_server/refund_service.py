@@ -19,7 +19,7 @@ import mock_gateway
 import policy
 from common import ToolError, audit, fail, money, ok
 
-from db import pool
+from database import pool
 
 log = logging.getLogger("support-tools")
 

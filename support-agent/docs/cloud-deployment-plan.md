@@ -1,8 +1,8 @@
 # Cloud deployment plan
 
 Status: **plan only, nothing is deployed** (mentor issue 20; team decision: no live deploy in
-this work). The local run is in [setup.md](setup.md); [deployment.md](deployment.md) holds the
-older notes on the Docker images.
+this work).
+The local run is in [setup.md](setup.md).
 
 ## Platform
 
@@ -47,6 +47,7 @@ The backend is not reachable directly from the internet (security group allows t
 
 - `DATABASE_URL`, the LLM API key and (only if ever needed) `OPERATOR_TOKEN` live in AWS Secrets
   Manager and are injected into the task as environment variables.
+- `CORS_ORIGINS` is set to the exact origin of the deployed frontend.
 - Never in images, the repository, Terraform state outputs or logs. `.env` is local only.
 - Rotation: database password via RDS rotation; LLM key by hand every 90 days.
 

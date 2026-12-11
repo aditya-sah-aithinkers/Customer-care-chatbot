@@ -31,10 +31,23 @@ cannot answer safely, it opens a ticket for a person instead of guessing.
 |---|---|---|
 | Grounded policy answers | the scripted policy question is answered from `returns_and_refunds.md` and approved by the Checker | `scripts/skeleton_check.py` in `scripts/verify.sh` |
 | Retrieval quality | every evaluation question finds its expected document; out-of-scope questions are rejected | `backend/rag/eval_retrieval.py --verbose` |
-| No unverified claims | a reply with an amount, order or ticket number the tools did not return is rejected | `backend/tests/test_multi_agent.py` |
+| No unverified claims | a reply with an amount, order or ticket number the tools did not return is rejected | `backend/tests/agent/test_multi_agent.py` |
 | Start from a clean machine | one command to a ready stack | `docker compose up` then `/health/ready` returns 200 |
 | Code quality | 80% line coverage on new and changed code; lint and type checks clean | `scripts/check.sh` |
 | Accessible UI | no axe violations; keyboard-only path works | `frontend/src/a11y.test.tsx` |
+
+## Demo acceptance criteria
+
+- The customer can ask about an order and get facts supported by the order tools.
+- Policy answers use retrieved policy passages rather than model memory.
+- Refund and cancellation actions follow tool-enforced eligibility and report
+  success only when the tool confirms it.
+- Unsupported or failed cases are handed to a human instead of receiving an
+  invented answer.
+- The UI makes the agent steps and tool activity understandable to a demo
+  audience.
+- Automated tests pass, and retrieval changes are checked with the retrieval
+  evaluation.
 
 ## Out of scope
 
@@ -42,4 +55,5 @@ cannot answer safely, it opens a ticket for a person instead of guessing.
 - Real payments: the payment gateway is a mock (`backend/mcp_server/mock_gateway.py`).
 - A live cloud deployment (a written plan exists: [cloud-deployment-plan.md](cloud-deployment-plan.md)).
 - Languages other than English, voice, email and other channels.
-- Real customer data: all data is demo data.
+- Real customer data: all data is demo data. Never put real customer information or
+  credentials in the repository, prompts or demo.

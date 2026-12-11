@@ -9,7 +9,8 @@ description = "Multi-agent customer support backend with MCP servers and pgvecto
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+# "tests" holds the helper modules shared by the test folders.
+pythonpath = [".", "tests"]
 testpaths = ["tests"]
 addopts = "-q"
 
@@ -24,7 +25,7 @@ extend-exclude = [".venv", ".agents", "node_modules", "dist"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "agent", "mcp_server", "rag", "db"]
+known-first-party = ["app", "agent", "mcp_server", "rag", "db", "database"]
 
 # Coverage (FR11.3, NFR1.4): scripts/check.sh --full writes coverage.xml for diff-cover.
 [tool.coverage.run]

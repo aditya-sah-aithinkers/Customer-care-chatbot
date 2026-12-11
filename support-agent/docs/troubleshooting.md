@@ -51,8 +51,4 @@ Start-up failures seen most often, with the symptom, the cause and the fix. Comm
 - **Answers cite a policy you deleted:** run `bash scripts/task.sh kb-sync` (see
   [operations.md](operations.md)); Reset never changes the knowledge base.
 
-## Logs
-
-`docker compose logs -f backend` shows structured lines such as
-`component=mcp event=start_failed server=<name>` or `component=operator event=auth_failed`. Search for
-`component=` and `error=` first.
+Log format and how to read it: [operations.md](operations.md).

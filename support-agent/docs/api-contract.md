@@ -4,7 +4,7 @@ Base URL in dev: `http://127.0.0.1:8000` (proxied by Vite `frontend/vite.config.
 
 ## Route index
 
-Every registered route (checked by `backend/tests/test_docs.py`). Access: **public** routes are
+Every registered route (checked by `backend/tests/repo/test_docs.py`). Access: **public** routes are
 open; **operator** routes answer 404 unless `OPERATOR_MODE=on`, then 401 without a valid
 `Authorization: Bearer <OPERATOR_TOKEN>` (see Operator mode). Unhandled errors use
 `{ "detail": ... }`. The API docs (`/docs`, `/redoc`, `/openapi.json`) exist only with operator mode on.
@@ -78,7 +78,7 @@ Operator endpoints (marked **operator** below) are for the person running the de
 - Mode `off`: every operator path answers HTTP 404 `{ "detail": "Not Found" }` for any method and any headers (a wrong method also gets 404, never 405), before routing, so nothing of the endpoint runs. The API docs (`/docs`, `/redoc`, `/openapi.json`) are turned off (404).
 - Mode `on`: an operator request needs the header `Authorization: Bearer <OPERATOR_TOKEN>`. A missing header, any other scheme, or a wrong token gets HTTP 401 `{ "detail": "Operator token required." }` with the header `WWW-Authenticate: Bearer`; the body is the same whatever the reason. The token is compared in constant time. The API docs are available.
 - Every refused request is logged as `component=operator event=auth_failed path=<path> reason=<missing|invalid>` and every allowed one as `component=operator event=action path=<path>`; the token and the request headers are never logged or returned.
-- The 14 operator paths: `/api/reset`, `/api/call`, `/api/gateway`, `/api/gateway-demo`, `/api/race`, `/api/scenarios/run`, `/api/db`, `/api/db/{name}`, `/api/tools`, `/api/audit`, `/api/refunds`, `/api/escalations`, `/api/outbox`, `/api/lost-reports`. Every other route is public (listed in `backend/app/operator.py`, checked by `backend/tests/test_route_inventory.py`).
+- The 14 operator paths: `/api/reset`, `/api/call`, `/api/gateway`, `/api/gateway-demo`, `/api/race`, `/api/scenarios/run`, `/api/db`, `/api/db/{name}`, `/api/tools`, `/api/audit`, `/api/refunds`, `/api/escalations`, `/api/outbox`, `/api/lost-reports`. Every other route is public (listed in `backend/app/operator_auth.py`, checked by `backend/tests/app/test_route_inventory.py`).
 - `GET /api/operator/status` (public) -> `OperatorStatus` `{ enabled: boolean, authorized?: boolean }`, always HTTP 200 (never 401):
   - no `Authorization` header: `{ "enabled": <mode is on> }` (`authorized` left out);
   - with a header: `authorized` is `true` only when the mode is on and the Bearer token is valid, otherwise `false`. No reason is given. A `false` answer is logged as `component=operator event=status_check_failed`.

@@ -52,6 +52,8 @@ Operator endpoints (reset, tool console, gateway, demos, database viewer, inspec
 
   `docker-compose.operator.yml` sets `OPERATOR_MODE=on` and swaps in `infra/nginx.local.conf`,
   which forwards the operator paths. Never use either file on a public deployment.
+- From a terminal:
+  `curl -X POST -H "Authorization: Bearer $OPERATOR_TOKEN" http://localhost:8000/api/reset`.
 - For the local dev servers, set `OPERATOR_MODE=on` and `OPERATOR_TOKEN` in `.env`.
 - `GET /api/operator/status` (public) tells the UI whether the mode is on and a token is valid.
 

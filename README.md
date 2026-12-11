@@ -4,7 +4,8 @@ A customer-support chatbot for a demo shop: a React chat UI talks to a FastAPI b
 three agents (Triage -> Policy -> Checker). The agents use five MCP servers (orders, payments,
 shipping, tickets, knowledge) backed by Postgres with pgvector for policy search.
 
-Start here: [support-agent/docs/setup.md](support-agent/docs/setup.md).
+Start here: [support-agent/docs/setup.md](support-agent/docs/setup.md). Folder-by-folder detail is in
+[support-agent/docs/architecture.md](support-agent/docs/architecture.md).
 
 ## Folder map
 
@@ -14,7 +15,7 @@ Start here: [support-agent/docs/setup.md](support-agent/docs/setup.md).
 | `.github/workflows/` | CI: re-runs the local check after every push to `main`. |
 | `.githooks/` | Tracked git hooks that run the local check before a commit or push. |
 | `support-agent/` | The application. |
-| `support-agent/backend/` | Python: FastAPI app (`support-agent/backend/app/`), agents (`support-agent/backend/agent/`), MCP servers (`support-agent/backend/mcp_server/`), RAG (`support-agent/backend/rag/`, `support-agent/backend/knowledge/`), database (`support-agent/backend/db/`), tests (`support-agent/backend/tests/`). |
+| `support-agent/backend/` | Python: FastAPI app, agents, MCP servers, RAG, database and tests. |
 | `support-agent/frontend/` | React + TypeScript + Vite + Tailwind UI. |
 | `support-agent/frontend/src/api/` | The only place that calls the REST API. |
 | `support-agent/frontend/src/hooks/` | React hooks, including the chat SSE stream. |
@@ -25,13 +26,7 @@ Start here: [support-agent/docs/setup.md](support-agent/docs/setup.md).
 | `support-agent/docs/` | Hand-off docs (listed below). |
 | `support-agent/scripts/` | Task runner, local check, structure checks, end-to-end verify. |
 
-## Layout pattern
-
-The repository follows the "monorepo with apps side by side" pattern used by projects such as
-FastAPI's full-stack template: one folder per deployable (`backend/`, `frontend/`), shared
-infrastructure in `infra/`, docs in `docs/`, scripts in `scripts/`, CI at the repository root.
-The reasons and the alternatives are in
-[support-agent/docs/research/project-structure-and-competitors.md](support-agent/docs/research/project-structure-and-competitors.md).
+Why the folders are laid out this way: [project structure research](support-agent/docs/research/project-structure-and-competitors.md).
 
 ## Docs
 
@@ -47,12 +42,3 @@ The reasons and the alternatives are in
 | [vision.md](support-agent/docs/vision.md) | Who it is for, the problem, success measures |
 | [how-we-build.md](support-agent/docs/how-we-build.md) | AI-DLC, approvals, reviews, the local check |
 | [mentor-issues-checklist.md](support-agent/docs/mentor-issues-checklist.md) | The 26 mentor issues with change and proof |
-
-## Quick start
-
-```bash
-cd support-agent
-cp .env.example .env          # set LLM_PROVIDER and its key
-docker compose up --build     # db -> init -> backend -> frontend on http://localhost:3000
-bash scripts/verify.sh        # whole-stack check ending in a scripted chat question
-```

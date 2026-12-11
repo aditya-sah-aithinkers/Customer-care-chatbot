@@ -1,8 +1,5 @@
 # Architecture overview
 
-The customer-facing overview. The AI-DLC working notes are in
-[ai-dlc/architecture.md](ai-dlc/architecture.md).
-
 ## Components
 
 ```mermaid
@@ -22,7 +19,7 @@ Postgres with pgvector. The backend also reads and writes chat turns in Postgres
 | Part | Path | Role |
 |---|---|---|
 | UI | `frontend/src/` | Customer chat; operator tools only when operator mode is on and signed in |
-| HTTP layer | `backend/app/` | Routes (`backend/app/api/`), services (`backend/app/services/`), config, operator access (`operator.py`) |
+| HTTP layer | `backend/app/` | Routes (`backend/app/api/`), services (`backend/app/services/`), config, operator access (`backend/app/operator_auth.py`) |
 | Agents | `backend/agent/` | `triage.py`, `policy_agent.py`, `checker.py`, run by `orchestrator.py` |
 | Context | `backend/agent/context_manager.py` | Bounds history (50 messages, 4,000-char tool results, `MAX_CONTEXT_CHARS`) and folds old turns into a summary |
 | MCP servers | `backend/mcp_server/` | Tools over the shop data; started by `backend/app/services/mcp_manager.py` from `backend/servers.json` |
@@ -41,6 +38,10 @@ Postgres with pgvector. The backend also reads and writes chat turns in Postgres
    returned, and (for policy answers) has the model review the draft. A rejected draft is
    revised once; a second rejection opens a ticket for a human.
 6. The reply and the turn are stored in `chat_turns`, so a session survives a backend restart.
+
+## Sessions
+
+Every turn is stored best-effort in `chat_turns` (migration `005_chat_turns.sql`); a failed save is logged and the reply still goes out. After a backend restart, the next message on a session id rebuilds the session from its stored turns (once per id, folded into the agent's summary only, one customer email), unless its last turn is more than 24 hours old; sessions idle in memory also expire after 24 hours. An unknown, expired or mixed session gets 404 `SESSION_NOT_FOUND`. Reset deletes all stored chat history, so every earlier session ends.
 
 ## Boundaries
 

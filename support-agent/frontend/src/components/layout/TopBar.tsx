@@ -3,7 +3,7 @@ import type { LlmStatus } from "../../types/api";
 import { focusRing } from "../../theme/colors";
 import { OperatorSignIn } from "./OperatorSignIn";
 
-export interface OperatorAccessView {
+interface OperatorAccessView {
   enabled: boolean;
   authorized: boolean;
   error: string | null;

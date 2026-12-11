@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.tools import gateway_set
 from app.dependencies import db_connect, manager
-from app.operator import require_operator
+from app.operator_auth import require_operator
 from app.schemas import GatewayRequest
 from app.services.mcp_manager import call_mcp_tool
 

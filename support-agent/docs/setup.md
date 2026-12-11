@@ -36,6 +36,16 @@ Open `http://localhost:3000`. The first run seeds the database, applies migratio
 policy documents and downloads the embedding model (about 130 MB, kept on the `models`
 volume), so it takes a few minutes. `docker compose down -v` deletes the data and starts over.
 
+- Order: `db` becomes healthy, the one-shot `init` service runs `python db/init_db.py`, then
+  `backend` becomes healthy, then `frontend` starts.
+- `init` only fills what is missing: it seeds and migrates when a shop table is missing, and
+  loads the policy documents when `kb_chunks` is empty, so data survives `down` / `up`. If it
+  fails, its log names the step (`component=init event=failed step=...`).
+- The backend API is on `http://localhost:8000`; health probes are described in
+  [operations.md](operations.md).
+- `scripts/verify.sh` also runs the backend tests in the container and the frontend typecheck
+  and build, and stops at the first failing step. Its chat question needs a working LLM key.
+
 ## 3. Local dev servers
 
 ```bash
@@ -71,6 +81,10 @@ Terminal chat (signed in as the email you pass, which limits the orders the agen
 bash scripts/task.sh test     # backend pytest (needs Postgres) + frontend Vitest
 bash scripts/task.sh check    # the full local check, the same one CI runs
 ```
+
+Other targets: `reset` and `kb-sync` (see [operations.md](operations.md)). What the check runs and
+when is in [how-we-build.md](how-we-build.md). Quick backend tests that need no database, from
+`backend/`: `../.venv/Scripts/python -m pytest tests/agent/test_context_manager.py tests/mcp/test_policy.py`.
 
 Backend tests use the `shop_test` database, the offline hash embedder and a scripted stand-in
 for the model (`backend/tests/scripted.py`), so no key or internet is needed. Retrieval quality:

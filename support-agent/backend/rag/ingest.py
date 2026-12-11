@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "mcp_server"))
 from chunker import chunk_markdown  # noqa: E402
 from embedder import get_embedder, to_pgvector  # noqa: E402
 
-from db import pool  # noqa: E402
+from database import pool  # noqa: E402
 
 KNOWLEDGE_DIR = Path(os.getenv("KNOWLEDGE_DIR") or ROOT / "knowledge")
 # One key for every run that changes kb_chunks: a second run waits for the first (BR1.11).

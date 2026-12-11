@@ -16,6 +16,8 @@ coverage.xml
 *.tsbuildinfo
 .ruff_cache/
 .DS_Store
+# Third-party assistant skills, reinstalled from skills-lock.json
+.agents/
 
 # BEGIN AI-DLC:gitignore
 # AI-DLC: local working files

@@ -16,7 +16,7 @@ from app.config import (
     frontend_dist_dir,
 )
 from app.dependencies import agent_tools, get_llm, manager
-from app.operator import OperatorModeMiddleware, active_settings, docs_urls, log_operator_mode
+from app.operator_auth import OperatorModeMiddleware, active_settings, docs_urls, log_operator_mode
 from app.services.mcp_manager import warm_up_ollama
 
 configure_logging()

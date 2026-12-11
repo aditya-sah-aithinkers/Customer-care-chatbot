@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 
 import psycopg
 
-from db import pool
+from database import pool
 
 log = logging.getLogger("support-tools")  # logs go to stderr; stdout belongs to MCP
 

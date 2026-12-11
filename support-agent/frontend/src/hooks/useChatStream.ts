@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { ApiError, api, streamChatMessage } from "../api/client";
 import type { ChatTurnMessage, KnowledgePassage, SseEvent, TimelineItem } from "../types/api";
 
-export const SESSION_ENDED_NOTICE = "Your earlier conversation ended. We started a new one.";
+const SESSION_ENDED_NOTICE = "Your earlier conversation ended. We started a new one.";
 
 /** Unsent text handed back to the composer; `id` changes on every restore. */
 export interface RestoredDraft {

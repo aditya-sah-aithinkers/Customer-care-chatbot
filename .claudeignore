@@ -14,3 +14,4 @@ coverage/
 coverage.xml
 .coverage
 .agents/skills/
+**/.agents/

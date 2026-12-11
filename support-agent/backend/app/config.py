@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from agent.context_manager import budget_from_env
-from app.operator import load_operator_settings
+from app.operator_auth import load_operator_settings
 
 # backend/app/config.py -> parents[1] is backend/ (/app in the image): it holds servers.json.
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +60,6 @@ DEMO_CUSTOMERS = [
 ]
 MAX_CHAT_SESSIONS = int(os.getenv("MAX_CHAT_SESSIONS", "200"))
 MAX_CONTEXT_CHARS = budget_from_env()  # below 8,000 stops start-up (NFR6.11)
-KEEP_RECENT_MESSAGES = int(os.getenv("KEEP_RECENT_MESSAGES", "8"))
 
 CORS_ORIGINS = [
     origin.strip()

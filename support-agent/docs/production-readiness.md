@@ -5,19 +5,19 @@ and proof. Status: **done**, **partial** or **not done**.
 
 | Item | Status | Proof |
 |---|---|---|
-| Operator endpoints closed by default, Bearer token when on | done | `backend/tests/test_operator_auth.py`, `backend/tests/test_operator_config.py`, `backend/tests/test_route_inventory.py` |
-| Public proxy blocks operator paths | done | `backend/tests/test_nginx_config.py`, step 3 of `scripts/verify.sh` |
-| Honest health and readiness (`/health/ready`) | done | `backend/tests/test_health_ready.py`, `backend/tests/test_mcp_startup.py` |
-| Errors logged, never swallowed | done | `backend/tests/test_swallowed_errors.py` |
-| Bounded agent context; sessions survive a restart | done | `backend/tests/test_context_bounds.py`, `backend/tests/test_session_rebuild.py` |
-| Knowledge base survives file removal and Reset | done | `backend/tests/test_kb_end_to_end.py` |
-| One-command start with database initialisation | done | `backend/tests/test_init_db.py`, `scripts/verify.sh` |
-| Quality gates (lint, types, tests, 80% changed-line coverage) | done | `scripts/check.sh`, `backend/tests/test_git_hooks.py`, `backend/tests/test_diff_coverage.py` |
-| CI after every push to `main` | done | `backend/tests/test_ci_workflow.py` |
-| Pinned, hashed dependencies | done | `backend/tests/test_lockfiles.py` |
+| Operator endpoints closed by default, Bearer token when on | done | `backend/tests/app/test_operator_auth.py`, `backend/tests/app/test_operator_config.py`, `backend/tests/app/test_route_inventory.py` |
+| Public proxy blocks operator paths | done | `backend/tests/repo/test_nginx_config.py`, step 3 of `scripts/verify.sh` |
+| Honest health and readiness (`/health/ready`) | done | `backend/tests/app/test_health_ready.py`, `backend/tests/mcp/test_mcp_startup.py` |
+| Errors logged, never swallowed | done | `backend/tests/app/test_swallowed_errors.py` |
+| Bounded agent context; sessions survive a restart | done | `backend/tests/agent/test_context_bounds.py`, `backend/tests/app/test_session_rebuild.py` |
+| Knowledge base survives file removal and Reset | done | `backend/tests/rag/test_kb_end_to_end.py` |
+| One-command start with database initialisation | done | `backend/tests/app/test_init_db.py`, `scripts/verify.sh` |
+| Quality gates (lint, types, tests, 80% changed-line coverage) | done | `scripts/check.sh`, `backend/tests/repo/test_git_hooks.py`, `backend/tests/repo/test_diff_coverage.py` |
+| CI after every push to `main` | done | `backend/tests/repo/test_ci_workflow.py` |
+| Pinned, hashed dependencies | done | `backend/tests/repo/test_lockfiles.py` |
 | Accessible UI (axe, keyboard, contrast) | done | `frontend/src/a11y.test.tsx`, `frontend/src/theme/colors.test.ts` |
-| Secrets only from the environment | done | `backend/tests/test_operator_config.py`, `backend/tests/test_docs.py` (secret scan) |
-| API contract covers every route | done | `backend/tests/test_docs.py` |
+| Secrets only from the environment | done | `backend/tests/app/test_operator_config.py`, `backend/tests/repo/test_docs.py` (secret scan) |
+| API contract covers every route | done | `backend/tests/repo/test_docs.py` |
 | HTTPS | not done | Planned at the load balancer: [cloud-deployment-plan.md](cloud-deployment-plan.md) |
 | Real customer authentication | not done | Demo customer picker only (see limits) |
 | Rate limiting | not done | See limits |
@@ -39,7 +39,7 @@ and proof. Status: **done**, **partial** or **not done**.
 5. **Token length is not hidden.** The constant-time compare (`hmac.compare_digest`) protects the
    value, but it does not hide the token's length.
 6. **Operator prefix blocks** in `infra/nginx.conf` also match sibling paths that start the same
-   way (none exist today; `backend/tests/test_route_inventory.py` catches a new route).
+   way (none exist today; `backend/tests/app/test_route_inventory.py` catches a new route).
 7. **Single replica.** The session cache and the per-session locks are in memory, so only one
    backend process may run; a second replica needs shared state (for example Redis).
 8. **Coverage tool misses untracked files.** `scripts/check.sh` runs diff-cover without

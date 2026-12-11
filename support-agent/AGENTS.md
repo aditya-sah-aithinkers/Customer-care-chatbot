@@ -1,16 +1,15 @@
 # Coding agent instructions
 
-This file describes how coding agents should work on the support-agent project. It
-does not change the behavior or instructions of the customer-facing support agent.
+How coding agents work on this project. These instructions do not change the behavior of the
+customer-facing support agent. Do not scan `.venv/`, `node_modules/` or `__pycache__/`.
 
 ## Start with the project context
 
-Before making a change, read:
-
-- [Project intent](docs/ai-dlc/intent.md)
-- [Current architecture](docs/ai-dlc/architecture.md)
-- [Work plan and demo checklist](docs/ai-dlc/work-plan.md)
-- The relevant setup or agent guide for the area being changed
+- [Vision, scope and acceptance criteria](docs/vision.md)
+- [Architecture, layout and boundaries](docs/architecture.md)
+- [Open work](docs/ai-dlc/work-plan.md)
+- [Setup, run and test commands](docs/setup.md)
+- [API and SSE contract](docs/api-contract.md): check it before changing any REST or SSE payload
 
 For a small, isolated fix, a short plan is enough. For a feature that affects
 multiple components or changes customer-visible behavior, describe the proposed
@@ -19,10 +18,11 @@ plan and acceptance criteria before implementation.
 ## Build and update context
 
 - Keep changes focused and follow existing project patterns.
+- Keep route handlers, services and React components focused (about 50-180 lines).
 - Add or update tests for behavior that changes.
-- Update `architecture.md` when a change alters system boundaries, data flow, or
+- Update `docs/architecture.md` when a change alters system boundaries, data flow, or
   responsibilities.
-- Update `work-plan.md` when a deliverable's status changes. Mark work complete
+- Update `docs/ai-dlc/work-plan.md` when a deliverable's status changes. Mark work complete
   only when implementation and its stated acceptance criteria are verified.
 - Record relevant decisions and evidence; do not claim a test, live-model check,
   or human approval happened unless it did.
@@ -31,8 +31,9 @@ plan and acceptance criteria before implementation.
 
 ## Frontend and UI work
 
-- For every new page or user-visible UI change, consult
-  `.agents/skills/design-taste-frontend/SKILL.md` and the relevant references.
+- For every new page or user-visible UI change, consult the `design-taste-frontend`
+  skill and its relevant references. It is installed locally under `.agents/`, which git
+  ignores; reinstall it from `skills-lock.json` in a new clone.
 - Apply its design guidance selectively: preserve this support console's existing
   workflows, accessibility, and responsive behavior rather than forcing landing-page
   patterns onto it.
@@ -46,27 +47,9 @@ plan and acceptance criteria before implementation.
 
 ## Validation
 
-From the `support-agent\backend` directory, run the focused tests for the change. The
-full suite can be run with:
-
-```powershell
-..\.venv\Scripts\python.exe -m pytest -q
-```
-
-For knowledge-base or retrieval changes, also run:
-
-```powershell
-..\.venv\Scripts\python.exe rag/eval_retrieval.py --verbose
-```
-
-For frontend changes (`support-agent\frontend`), run:
-
-```powershell
-npm run typecheck
-npm run build
-```
-
-Report commands that could not be run and why.
+Run the focused tests for the change, then `bash scripts/task.sh check`. For knowledge-base or
+retrieval changes also run the retrieval evaluation. The commands are in
+[docs/setup.md](docs/setup.md). Report commands that could not be run and why.
 
 ## Human review and safety
 

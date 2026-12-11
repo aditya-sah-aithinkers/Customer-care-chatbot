@@ -15,7 +15,7 @@ import re
 
 from embedder import STOPWORDS, get_embedder, to_pgvector
 
-from db import pool
+from database import pool
 
 CANDIDATES = 10
 RRF_K = 60
@@ -55,8 +55,10 @@ def _run(cur, query, top_k):
             """SELECT chunk_id, source, heading, content,
                       1 - (embedding <=> %s::vector) AS similarity
                FROM kb_chunks, to_tsquery('english', %s) AS q
-               WHERE tsv @@ q ORDER BY ts_rank(tsv, q) DESC LIMIT %s""",
-            (vec, tsq, CANDIDATES),
+               WHERE tsv @@ q
+               ORDER BY ts_rank(tsv, q) DESC, embedding <=> %s::vector, source, position
+               LIMIT %s""",
+            (vec, tsq, vec, CANDIDATES),
         )
         by_keywords = cur.fetchall()
 
