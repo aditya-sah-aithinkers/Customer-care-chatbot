@@ -17,7 +17,7 @@ from agent.policy_agent import PolicyAgent
 # --------------------------------------------- integration: real MCP servers ---
 
 
-def test_tool_menu_identity_and_bad_calls():
+def test_tool_menu_identity_and_bad_calls(seeded_database):
     async def scenario():
         async with McpTools() as tools:
             assert all(state == "up" for state in tools.status.values()), tools.errors
