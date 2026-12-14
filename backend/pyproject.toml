@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "support-agent-backend"
+version = "0.2.0"
+description = "Multi-agent customer support backend with MCP servers and pgvector RAG."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+# "tests" holds the helper modules shared by the test folders. ../scripts/tests holds the
+# tests of the repository tooling; they import from ../scripts and ../scripts/checks.
+pythonpath = [".", "tests", "../scripts", "../scripts/checks"]
+testpaths = ["tests", "../scripts/tests"]
+addopts = "-q"
+
+# Lint and format (team.md Code Style, FR11.2). scripts/check.sh runs both as blocking steps
+# over backend/ and ../scripts with this file as the config.
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv", ".agents", "node_modules", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "agent", "mcp_server", "rag", "db"]
+
+# Coverage (FR11.3, NFR1.4): scripts/check.sh --full writes coverage.xml for diff-cover.
+[tool.coverage.run]
+branch = false
+# Absolute <source> paths: diff-cover runs from the repository root, not backend/, and would not
+# map relative ones to the changed files (they would silently drop out of the gate).
+relative_files = false
+omit = ["tests/*", "*/tests/*"]
+
+[tool.coverage.report]
+skip_empty = true

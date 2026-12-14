@@ -1,8 +1,8 @@
 #!/bin/sh
 # Tracked pre-push hook (FR11.1, NFR1.3): runs the full check before anything is pushed.
-# Switched on by `bash support-agent/scripts/task.sh setup`. A failing check refuses the push.
+# Switched on by `bash scripts/task.sh setup`. A failing check refuses the push.
 root="$(git rev-parse --show-toplevel)" || exit 1
-if ! bash "$root/support-agent/scripts/check.sh" --full; then
+if ! bash "$root/scripts/check.sh" --full; then
   echo "pre-push: full check failed, push refused. Fix the step named above." >&2
   exit 1
 fi

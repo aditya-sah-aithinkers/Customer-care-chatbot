@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tracked pre-commit hook (FR11.1, NFR1.3). Switched on by `bash support-agent/scripts/task.sh setup`
+# Tracked pre-commit hook (FR11.1, NFR1.3). Switched on by `bash scripts/task.sh setup`
 # (git config core.hooksPath .githooks).
 #
 # On main (the squash-merge commit) it runs the full check; on any other branch the fast one.
@@ -11,7 +11,7 @@ if [ "$branch" = "main" ]; then
 else
   mode="--fast"
 fi
-if ! bash "$root/support-agent/scripts/check.sh" "$mode"; then
+if ! bash "$root/scripts/check.sh" "$mode"; then
   echo "pre-commit: check ($mode) failed, commit refused. Fix the step named above." >&2
   exit 1
 fi

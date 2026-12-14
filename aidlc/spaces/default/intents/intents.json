@@ -14,5 +14,13 @@
     "scope": "refactor",
     "status": "complete",
     "request": "e044b6f0"
+  },
+  {
+    "uuid": "01a26539-1bbf-754d-a28a-92e9c833413f",
+    "slug": "flatten-layout",
+    "dirName": "261211-flatten-layout",
+    "scope": "refactor",
+    "status": "in-flight",
+    "request": "9c5741a6"
   }
 ]

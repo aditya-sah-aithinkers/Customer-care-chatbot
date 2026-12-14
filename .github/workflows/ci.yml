@@ -13,9 +13,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: support-agent
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
@@ -35,7 +32,7 @@ jobs:
         run: pip install --require-hashes -r backend/requirements-dev.txt
 
       - name: Install frontend dependencies (package-lock.json)
-        working-directory: support-agent/frontend
+        working-directory: frontend
         run: npm ci
 
       # check.sh --full starts pgvector/pgvector:pg16 itself (docker compose up -d --wait db)
@@ -59,7 +56,7 @@ jobs:
 
       - name: Audit frontend dependencies (report only)
         continue-on-error: true
-        working-directory: support-agent/frontend
+        working-directory: frontend
         run: npm audit --omit=dev 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: End-to-end skeleton check

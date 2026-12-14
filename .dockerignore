@@ -1,0 +1,33 @@
+# Keeps local files out of the Docker build context (context: the repository root).
+# The **/ prefix matches at any depth.
+
+# Secrets and per-machine settings
+**/.env
+**/.env.*
+
+# Installed dependencies and build output
+**/node_modules
+**/.venv
+**/venv
+**/dist
+**/*.egg-info
+
+# Caches and test or coverage output
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/coverage
+**/coverage.xml
+**/.coverage
+**/*.tsbuildinfo
+
+# Agent tooling, not part of the app
+**/.agents
+**/.claude
+
+# Repository folders the images never copy from
+aidlc
+.git
+.github
+.githooks

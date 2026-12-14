@@ -1,0 +1,1 @@
+"Move everything in support-agent/ up one level so frontend/, backend/, infra/, docs/ and README.md sit at the top, without changing behaviour or losing database data"
